@@ -102,3 +102,14 @@ nats:
 fabricae:
   enabled: true
 # END .scripts/seal-legion-nats.sh
+
+# The cluster's centurion: its place admitted with POST /places, and the
+# credential it was shown sealed for the namespace of the fabricae, by
+# .scripts/admit-legion-place.sh.
+centurion:
+  enabled: true
+  place: "cluster"
+  holds: 2
+  secret:
+    encryptedData:
+      credential: "AgB3JOeq40CaM6vc1bU5Q9rWT4HPb5gfmGRt/d0+dZ4kjQMUBJU+8Y8C1l3LGC0x2gX/+HGc5bnFE0BmcbV3NAMAzSOg2QmbhY4KsAOh30MuDUGnoxi0O3DJjwZ+Xz8BjiWCJ6wP+0+sb65+J548+6lak3pU4lp5J7GlexSa5OKQ8jXuDAkRmqJ0AfNCgtVreLqtd8FhAmaxt3CZQdNmxe3zhvD/c+O9kLPHv1QuQey7JvkPryOfO5l5yGG6xST6ZEBQzO7f41uyIxK03aHYhxC/jW+T65URAIoA5aeYfIShIxofexD5wBph9yPWgx+gfZzR0k8MgyQg7v57EaUF/RYNKmOwzO6h+3iHNlujljtmv+b40SMsPsLCsDbADVh5wg3j9LSBYw6S05s0Ks/b6LKnsNuatdruNVswF1guIt6LFDwRDiLVNND5sI20nHuxRBjHc2M02nguyGw+RAzTd0//sFONjH4Bk+cVkb/lBDjd/EgwjI/sv3F76r/qj/SJAZhy8wqJC4XzWhS8o7b3qqO/OFroI1LscpYAOc+m+/guHn0uGnPPrZ5WjnU4BhdkvwFdMarAdZeTc3e96prUtUVmALMjfyyhfyfUxg7FjwANI2wQRtUsVcVrkBXhVAL511NhMqqhSc/WR6kLMiR3Qq9cl57pZeoaEBjw3vH38x3rkp/+bdlxw9GAAtvFBeBl4qvb9q7HKu+K2H0jkBPV2JkWhiytQmcyeu7cjO0wGJBxAwAcXAPuiBKjF7AclS9U5g=="
