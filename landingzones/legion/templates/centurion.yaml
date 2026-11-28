@@ -1,0 +1,168 @@
+{{- if .Values.centurion.enabled }}
+{{- if not (and .Values.nats.enabled .Values.fabricae.enabled) }}
+{{- fail "legion: centurion.enabled needs nats.enabled and fabricae.enabled" }}
+{{- end }}
+{{- if not .Values.centurion.secret.encryptedData }}
+{{- fail "legion: centurion.secret.encryptedData is empty; run .scripts/admit-legion-place.sh (README, The centurion)" }}
+{{- end }}
+{{- $c := .Values.centurion }}
+{{- $ns := .Values.fabricae.namespace }}
+# The cluster's centurion (legion HLD-LEG-002 block 5): one pod in the
+# namespace of the fabricae. Its rights are a Role in that namespace and in
+# no other: pods, and the secrets and claims of the fabricae; not pods/exec
+# (ADR-LEG-012/DEC-04). It opens no port.
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: {{ $c.secret.name }}
+  namespace: {{ $ns }}
+  labels:
+    app.kubernetes.io/name: legion-centurion
+    app.kubernetes.io/part-of: legion
+spec:
+  encryptedData:
+    {{- range $k, $v := $c.secret.encryptedData }}
+    {{ $k }}: {{ $v | quote }}
+    {{- end }}
+  template:
+    metadata:
+      name: {{ $c.secret.name }}
+      namespace: {{ $ns }}
+    type: Opaque
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: legion-centurion
+  namespace: {{ $ns }}
+  labels:
+    app.kubernetes.io/name: legion-centurion
+    app.kubernetes.io/part-of: legion
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: legion-centurion
+  namespace: {{ $ns }}
+  labels:
+    app.kubernetes.io/name: legion-centurion
+    app.kubernetes.io/part-of: legion
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["create", "get", "list", "delete"]
+  - apiGroups: [""]
+    resources: ["secrets", "persistentvolumeclaims"]
+    verbs: ["create", "get", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: legion-centurion
+  namespace: {{ $ns }}
+  labels:
+    app.kubernetes.io/name: legion-centurion
+    app.kubernetes.io/part-of: legion
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: legion-centurion
+subjects:
+  - kind: ServiceAccount
+    name: legion-centurion
+    namespace: {{ $ns }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: legion-centurion
+  namespace: {{ $ns }}
+  labels:
+    app.kubernetes.io/name: legion-centurion
+    app.kubernetes.io/part-of: legion
+spec:
+  # One centurion for the place: never two at once.
+  replicas: 1
+  strategy:
+    type: Recreate
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: legion-centurion
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: legion-centurion
+        app.kubernetes.io/part-of: legion
+    spec:
+      serviceAccountName: legion-centurion
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+                  {{- with .Values.avoidNodes }}
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      {{- toYaml . | nindent 22 }}
+                  {{- end }}
+      containers:
+        - name: centurion
+          image: "{{ $c.image.repository }}:{{ $c.image.tag }}"
+          imagePullPolicy: {{ $c.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: CENTURION_PLACE
+              value: {{ $c.place | quote }}
+            - name: CENTURION_MIDDLEWARE
+              value: "nats://legion-nats.legion.svc:{{ .Values.nats.clientPort }}"
+            - name: CENTURION_MIDDLEWARE_CREDENTIAL_FILE
+              value: /etc/centurion/credential/credential
+            - name: CENTURION_NAMESPACE
+              value: {{ $ns | quote }}
+            - name: CENTURION_IMAGE
+              value: "{{ $c.image.repository }}:{{ $c.image.tag }}"
+            - name: CENTURION_REGISTRY
+              value: {{ $c.registry | quote }}
+            - name: CENTURION_HOLDS
+              value: {{ $c.holds | quote }}
+            - name: CENTURION_CPU_REQUEST
+              value: {{ $c.fabrica.cpuRequest | quote }}
+            - name: CENTURION_MEMORY_REQUEST
+              value: {{ $c.fabrica.memoryRequest | quote }}
+            - name: CENTURION_CPU_LIMIT
+              value: {{ $c.fabrica.cpuLimit | quote }}
+            - name: CENTURION_MEMORY_LIMIT
+              value: {{ $c.fabrica.memoryLimit | quote }}
+            - name: CENTURION_WORKSPACE_SIZE
+              value: {{ $c.fabrica.workspaceSize | quote }}
+            - name: CENTURION_STORAGE_CLASS
+              value: {{ $c.fabrica.storageClass | quote }}
+          resources:
+            {{- toYaml $c.resources | nindent 12 }}
+          volumeMounts:
+            - name: credential
+              mountPath: /etc/centurion/credential
+              readOnly: true
+      volumes:
+        - name: credential
+          secret:
+            secretName: {{ $c.secret.name }}
+            defaultMode: 0440
+{{- end }}

@@ -36,6 +36,25 @@ imagePullSecret:
 # amarok-consulting/legion, make an admin token, and seal the three secrets
 # below. The chart refuses to render legate while any of them is empty.
 legate:
+  # BEGIN .scripts/seal-legion-nats.sh
+  middleware:
+    secrets:
+      user:
+        encryptedData:
+          seed: "AgBAv3MFUVDBl6Fww5BbE9WRlSsE5ucoRgpVd7meObuT0wjbAIEaO5DkSfdfxlOw7k//qvadVPppys1jnGryZOC3FudquMDqGHJ4dj4+74u+d9irVGnD1wiV1cAD4cgS1vJ8ehfrUDQcG8wXdiGvbahbUDfpOrWv2ywJ9JgUO9xNfu6F8Uxadd0BUdQLnvoG5Xuaz5EDYFp8LaBtoLyu8cFL4IDE/74L2dmdlB8Z+YrgiDmmJyuxkQy791hAwIu73kTKbARh1yohHKOjlkVhCVLytKPku2pEj2raXHdaocHZnk291SlCKnf14AWbMcI0DC2iqDXRPpMjDAT3lktvpZAmdRpsRhsaLD0S7poNp4cfc1Hkt+i2oBy9Ue7ujNLN3S+znnSTn6/dekMwJpNK/JUz1SgSUDvIgeFQA1FuQy1ry9jSAF1Ur5brMLAfP+fxD+KGXAct8PEFB5wSjKjArp+nfnOAwUPD3en7F8wL1MEomfX9pWsLxVGQYr2/IJwTabeFe2koJbMclRLo5aN2ps4SR2kaHX65B73WjlKdikQOV0HewC799/i7m2dwf9mSBxgKmFcpAgdufkgPPHf633Xnv+wMOYXs/VdATd8P4cW8io4Te+tupeJ40pVuMpnrs/O9VPSFGW8GD7AoKvnMm3kjQ9c6HqYgQC+XieVU/PF6B+bkcvAgDHMVdG3zH7qxTDfmBPZ8Y3WShRzHybwuBHxV2ZfjgSBLNXaywhR8yL8dlghZPAI0pZy/ArYONHy2ag1XaYHVV5YpttF3"
+      calloutIssuer:
+        encryptedData:
+          seed: "AgB+QJWSmYnbBDF+t72Igj97igqCZQLqm2cj8pKJK42Q/4UwMw275I0z0JyjTLSWnvAbh1fZj6GvnzUFeXKqmmbRuqe6p9uAILeMFkYHOlgFWazX6N2KBpGetNfnHg/RWHVxtGNKO6kUiQFWMZj2xSBA99Vq5wAJv/hfflIaBCsvC858te2Qnv1Fl/UknnSmPvlRdjRu2d4XjCwzamAbmpB2GpjXapf/MY5acmVwStODuI3DWANUVrHDdb/TXx11NVA9Ugh23HVUl5HLMvpVg+LJBDD4tgDi1LasetH82IL07OTyTrPjUgVZWzzOMgXtVO9x8NZSTpdp+xGW0qpZEvzdBK+IjkqOqR887nI+yoE8vsyyHBiN7bdUmjWng96yRC0voSQCiH4ko8aOkG7s+rRMHE6RBGoMxTPkP9AvjVyWjusJ84SYdd8SgWn4HJ40LFGPWUePVKdXSn0SA9u1z/Cr/AWkSZ5eFONPXRp0Ns4sbR6YgAF2j2498sMvwSZp6dTbWRSJOjQVwMzF3CDAjGGRoFYYuL5LR5R5bsdMEZifHalMzj6nopOYpDgfunOht7ev5EnmLjQFbosOKccC2hzWGDCrfUMTc88LH1LJy4JnwzrWBp+duR9+RdIJLc6LXVieplNsxgE5RnJrgtd749kE+WtOyf6b0If3I6f0/tziK800dk6nEAC3RNh80YBUE4+TTqRnYOC3eoxWXCM76gmK2RmZbQd/3orCt2uKYp7lSwcnr0/j9Ye5lr2aLZwzG8W48fq0bwOJLPZN"
+      calloutXKey:
+        encryptedData:
+          seed: "AgA0ZTSFk3O5B289TgSSc+rL7oNBpBg1NYKbY1ZbsP4zwqNF+A8bBqo2ccmLRKgXTuy4fRFyvF7FOiat+vqsqyO+YmMhYIpEVoB4j2dZWs/gwrEdhQvhf/GL95V+MrAc8J4xZKXDQK+FXDilu4Kt0kmo5xd0yfZ4tntxLL5FkdqAOtiAQwK5lIlC9Hn9SqYnqE0IunXg22BZuTGo2EBJGrVgcN0v6REtvzFL1AIpPIKMw9ewmXI6EI+sNCUm+1xL2EJYIUTruVqQi3gC+oGFx8NPFfUwmwHf2l/WD7prstYZ8FOpO8A3EgcX3x9IJAXO1X6e/x4rCaBFrOlH0anxyBpBhWPEROavOeFMKSXjoOx6nKfCLauosGgEcGqcxt3hlI2phtyyeRsUX+WhWkLU7amUfxtvj4bwgxpjKAos4yB8f6vH9uZDwvcQYueti59DAdcMA/T8qQRgriW52A8xbj+1xDM6R8JAM9c3GvcfFbMbA87sYuE2l8yyoTfCa3+P3XQG0dOQt6c0WnLwdfHyf6ZtWh576LoB0UGunhrXuTmI3a0UXSeQ127Bk+tdM+IkEmOnQiuNl0eLRqjoqqnlmHsnOK48hCgaqFDLYE8YjIHV8SjJENiSvbQPoi3PAkM9EmOsPyETKI5+fAavZaTiBjKrVhqfWLPgfSD864Vb5+ToUp9v0/m6aml4t2EJ6D4Wc5/cjN6n7Z4O6deAs1EO7Z2118tY1A8qBmmH9mSsw0kgG6JBCPtnCWGnw74xN7SUVdqzcqtM1tO0rTlE"
+  harbor:
+    enabled: true
+    secret:
+      encryptedData:
+        username: "AgCO1evgN87Q+H5CwXv0KIGXm+mk2V1Vw7cJdcUTNPAAdkHlA5PEOAMxhHNvsNlx19E40FDM+PwWNRg1eP+ulDZ8nYjBri63ZGqzoOqbTeTzz/II4Sxrs0oWhDqI3MDF5nMI2vRoUJmRrMW5NGJFA2VoyuGTD2OQkzh1lylQza2CZP6oUzCQVmvquLHDv4b9NjFAGOrNfF4dz/xED7xtWGMbNjmRM1XoT3THWeU8hVNDsSu/h/zbubAyiHSd893fE40+nS7Xwuiwdhyzq1FWbB4Xsag8OyMHLJPrWMYa5V995pf22r3IIh2uyE1I3iib9yYytowwxysIaE6baKxlnxN1prkdCOxna22C3bAPxzLQvWESvVuTOjmaSeVvJX+zUPMTEzEGgv+V3H/LntEMjCISpT9U3NM7+lcSW7FY/k/l6SqhETyGC+/uOgoOEn4xqxLJIntQsXmaaERmIIPNBx3pfHm5Sigcn6PWBGi9328Xhqlw4fx/9kdio9EQRKTZSoVa+u4qlyqrhNkmSsiU1WUHlwYjDb8zYEwE22QrAsKcMSAcaW84m7ytD3bMLh4r5U53Ox8Y+HmQPwyS5TgvLoLuxop1UMZ/zNZLmbF41C/SYjuJsQOV0pqRe6MTHL6uBn+FgICpIxOXUFuyTIcffmUD1bhiZP3TqIAMDd5eyUnMyDUTwMAK6hnAM9FFa8U+zQpEL+BkpQIWEdr9VbLmY4kHEA=="
+        password: "AgBaYJjBX1EWEWm+tkNUnqjV8A2X3ImC+PUCzv0dAhdO8aBk3VvSrU7rBgE7VczvzhPaipAcTKWe0gRJNZapfNsCH33rpNTpnE3KTuo+wFicWk7X/pv/8DC5kpQj4VSVLMKEH0ZEdb1uNm7TSjZ757XwiQR70CCuzI+J2VT3Vy/WCq4dhd3dXdwKPvOLc0Qpzt7JgKBWut8gN89yyfwYEDiOQqGjMyLmTV5Y8tGqPT+2zl0eHbGki89F9xMNmAh+6DCmBFcwVOU2HC3ebnMOQn/QegPvCvBdyFu6hzAttnQ3FPBSntqe+R6974V7tztcVB14vca7eCHi7OoX1xiaQfkCQrgODMJtvgVEWkkhrJzPt7cstodlQJCeogj5c1iV97m+O+Ks6GsRmpurlad28ApS0o6Rrna8GmgFKi5VVAGViYyNtucQ04hGWDFhOOeTJuNw4rK8leGijXNuQhkiBZyc+ezUR5iRJ4Y9D4o/XTdrZB2eeuPR0I/fuPFwzS/FsfuKqXIf3Z098xPWUMvPCbArTPiGwVns0YF2kfCyB5OpnGcL2JNci75GMhT+fqLcH987wYfNpWSkt3hX1zQqkvfS3dfdR/oyn6zs3MQYsNLS4Dn2KxAXOI5VrPzT/BO3o0yb92dg0DhqdxhEWE8nh1TOwS/X+a386MR3dmNabMkLNOUSY6t2/M61c2swPps4KvsTcD6SFJnC176vjRHDl2iElJ1zNDtJd+fpX8J8kGjqUR9d8vxqIMVm"
+  # END .scripts/seal-legion-nats.sh
   enabled: true
   # Legion's own fabrica image, the stub its manifest names for every
   # component (legion legion.yaml). The digest is the one Harbor holds for
@@ -71,3 +90,15 @@ postgres:
 # already, for the same reason. Take this out when the node can pull again.
 avoidNodes:
   - k3s-node03.local
+
+# BEGIN .scripts/seal-legion-nats.sh
+# NATS on, with the public halves of the keys whose seeds are sealed above.
+nats:
+  enabled: true
+  keys:
+    legateUser: "UBG3OCFMEQOPLY45O6DPBACO37HR5OQOE2IFYBKFJTQSZEBVJOTH7KDI"
+    calloutIssuer: "ABNGNKPMIX4TK7JQKE7V2S2IZGSMQC5AXDSP7P6UH27HVDIS6Z2Q5UKB"
+    calloutXKey: "XBEYWI2VCJOUD4S22CCEXNAGEIHFCITOKGPRKXTEYIMRPWXIKTMT7RCN"
+fabricae:
+  enabled: true
+# END .scripts/seal-legion-nats.sh

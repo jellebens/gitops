@@ -190,6 +190,29 @@ What it does not do yet: admit images from the proxy-cache projects
 (`robot$legion+pull` reads project `legion` only), limit what a fabrica
 reaches outbound, or run the centurion.
 
+## The centurion
+
+The cluster's centurion (`templates/centurion.yaml`) is one pod in
+`legion-fabricae`. It takes legate's start and stop orders from
+`LEGION_OUT` and starts and stops the fabrica pods there. Its rights are a
+Role in that namespace only: pods, plus the fabricae's secrets and claims.
+It connects to NATS with its place's credential, which legate's callout
+admits.
+
+It is **off** (`centurion.enabled`) until the place is admitted. That needs
+NATS on (section "NATS"). Then, in WSL at the repository's root, on a branch
+off `develop`:
+
+```sh
+.scripts/admit-legion-place.sh            # place "cluster", holds 2
+```
+
+It asks for the admin token without showing it, calls `POST /places`,
+seals the `lgc_` credential that legate shows once, and turns the centurion
+on in `.config/lab/legion.yaml`. The credential is never printed. A place
+is admitted only once, so a second run is refused. Commit, open a PR into
+`develop`, then release.
+
 ## Releasing a version of Legion
 
 1. In the legion repository, on its main branch: tag the commit `v<version>`
