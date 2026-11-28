@@ -234,6 +234,8 @@ spec:
           app.kubernetes.io/part-of: legion
       spec:
         accessModes: ["ReadWriteOnce"]
+        # Given as Kubernetes defaults it, so Argo CD sees no drift.
+        volumeMode: Filesystem
         storageClassName: {{ $n.storageClass }}
         resources:
           requests:
@@ -277,6 +279,9 @@ spec:
         - name: streams
           image: {{ $n.boxImage | quote }}
           imagePullPolicy: IfNotPresent
+          # nats checks a stream's configuration from its working directory;
+          # the image's own is not readable for 65532, /tmp is.
+          workingDir: /tmp
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
