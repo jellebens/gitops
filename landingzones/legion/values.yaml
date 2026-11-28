@@ -257,6 +257,48 @@ fabricae:
   enabled: false
   namespace: legion-fabricae
 
+# The cluster's centurion (legion HLD-LEG-002 block 5; centurion/README.md,
+# "What a deployment has to set"): one pod in the namespace of the fabricae
+# that takes legate's start and stop orders from LEGION_OUT and starts and
+# stops the fabrica pods. OFF until the place is admitted: the operator runs
+# .scripts/admit-legion-place.sh, which calls POST /places, seals the
+# credential it is shown once, and turns this on. Needs nats.enabled and
+# fabricae.enabled.
+centurion:
+  enabled: false
+  image:
+    repository: harbor.lab.local/legion/centurion
+    # The release of Legion, the same as legate's.
+    tag: "0.9.0"
+    pullPolicy: IfNotPresent
+  # The place, as it was admitted (POST /places), and how many fabricae it
+  # runs at once; the same number it was admitted with.
+  place: cluster
+  holds: 2
+  # Harbor as host, without https://: fabrica images are pulled as
+  # <registry>/<name>@<digest>.
+  registry: harbor.lab.local
+  # What each fabrica pod asks for and may use, and its workspace
+  # (ADR-LEG-032/DEC-03). Left at the centurion's defaults where empty.
+  fabrica:
+    cpuRequest: 500m
+    memoryRequest: 1Gi
+    cpuLimit: "2"
+    memoryLimit: 4Gi
+    workspaceSize: 10Gi
+    storageClass: longhorn
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+  # The centurion's credential, lgc_, sealed for the namespace of the
+  # fabricae by .scripts/admit-legion-place.sh.
+  secret:
+    name: legion-centurion
+    encryptedData: {}   # { credential: "Ag..." }
+
 # Nodes the pods of this landing zone are kept off, by name
 # (kubernetes.io/hostname). For a node that cannot pull from Harbor.
 avoidNodes: []
