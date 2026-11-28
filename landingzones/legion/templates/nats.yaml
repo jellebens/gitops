@@ -227,7 +227,11 @@ spec:
           configMap:
             name: legion-nats
   volumeClaimTemplates:
-    - metadata:
+    # apiVersion and kind given as the API server returns them, so Argo CD
+    # sees no drift on the StatefulSet.
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
         name: data
         labels:
           app.kubernetes.io/name: legion-nats
