@@ -1,0 +1,19 @@
+# legion-config: cluster-scoped prerequisites for the Legion landing zone.
+
+# StorageClass for each fabrica's workspace claim, which the centurion makes
+# (landingzones/legion/values.yaml centurion.fabrica.storageClass) and removes
+# with the fabrica.
+#
+# Why not the default `longhorn` class: it is reclaimPolicy Retain, so every
+# fabrica that ended left a Released PV + a Longhorn volume behind, holding its
+# checkout. A workspace is scratch (the work is on its branch on GitHub), hence
+# Delete, and one replica on the fabrica's node (no rebuild traffic on the
+# 1 GbE LAN the battery controller shares; a lost node only fails that fabrica,
+# which the praetor launches again). ReadWriteOnce, so the claim binds where
+# the pod lands (WaitForFirstConsumer).
+workspaceStorageClass:
+  name: longhorn-legion-workspace
+  numberOfReplicas: "1"
+  dataLocality: best-effort
+  staleReplicaTimeout: "30"
+  fsType: ext4
