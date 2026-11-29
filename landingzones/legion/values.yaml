@@ -286,7 +286,12 @@ centurion:
     cpuLimit: "2"
     memoryLimit: 4Gi
     workspaceSize: 10Gi
-    storageClass: longhorn
+    # The class of each fabrica's workspace claim, made by the platform app
+    # legion-config (platform/legion-config). Not `longhorn`: that class is
+    # reclaimPolicy Retain, so every fabrica that ended left a Released
+    # 10Gi volume behind, with its checkout (found 2026-11-29, after the
+    # first fabrica on zeus was stopped).
+    storageClass: longhorn-legion-workspace
   resources:
     requests:
       cpu: 10m
