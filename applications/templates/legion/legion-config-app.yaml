@@ -1,0 +1,43 @@
+{{- /*
+  legion-config: cluster-scoped prerequisites of the Legion landing zone
+  (platform/legion-config). Exists with the legion app (.Values.legion.enabled).
+*/ -}}
+{{- if and .Values.legion .Values.legion.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: legion-config
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    # Legion's cluster-scoped prerequisites: the Longhorn StorageClass
+    # (reclaim Delete, 1 replica) for the fabricae's workspace claims. Before
+    # the legion app (30), which names the class for the centurion.
+    argocd.argoproj.io/sync-wave: "29"
+spec:
+  project: platform-services
+  sources:
+    - repoURL: {{ .Values.repos.config.url | quote }}
+      targetRevision: {{ .Values.repos.config.targetRevision | default "HEAD" }}
+      path: platform/legion-config
+      helm:
+        releaseName: legion-config
+        ignoreMissingValueFiles: true
+        valueFiles:
+          - $values/.config/shared/values.yaml
+          - $values/.config/{{ .Values.environment | default "lab" }}/values.yaml
+          - $values/.config/{{ .Values.environment | default "lab" }}/legion-config.yaml
+    - repoURL: {{ .Values.repos.config.url | quote }}
+      targetRevision: {{ .Values.repos.config.targetRevision | default "HEAD" }}
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: legion
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+{{- end }}

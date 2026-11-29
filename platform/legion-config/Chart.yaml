@@ -1,0 +1,6 @@
+apiVersion: v2
+name: legion-config
+description: Legion's cluster-scoped prerequisites — the Longhorn StorageClass for the fabricae's workspaces (reclaim Delete)
+type: application
+version: 0.1.0
+appVersion: "0.10.1"

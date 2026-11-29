@@ -213,6 +213,13 @@ on in `.config/lab/legion.yaml`. The credential is never printed. A place
 is admitted only once, so a second run is refused. Commit, open a PR into
 `develop`, then release.
 
+Each fabrica gets a workspace claim of `centurion.fabrica.workspaceSize` in
+the class `longhorn-legion-workspace`, which the platform app `legion-config`
+makes ([platform/legion-config](../../platform/legion-config/README.md)):
+reclaim **Delete**, so the volume goes when the centurion removes the
+fabrica. The default `longhorn` class is Retain and left a Released volume
+per ended fabrica; volumes from before the change are deleted by hand.
+
 ## Releasing a version of Legion
 
 1. In the legion repository, on its main branch: tag the commit `v<version>`
