@@ -24,4 +24,28 @@ spec:
   endpointSelector: {}
   ingress:
     - {}
+{{- /*
+  The model keys (values.yaml, fabricae.modelKeys): one secret a product,
+  sealed for this namespace and its own name, so it opens nowhere else.
+*/ -}}
+{{- $ns := .Values.fabricae.namespace }}
+{{- range $product, $key := .Values.fabricae.modelKeys }}
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: legion-model-key-{{ $product }}
+  namespace: {{ $ns }}
+  labels:
+    app.kubernetes.io/name: legion-fabricae
+    app.kubernetes.io/part-of: legion
+spec:
+  encryptedData:
+    api-key: {{ $key | quote }}
+  template:
+    metadata:
+      name: legion-model-key-{{ $product }}
+      namespace: {{ $ns }}
+    type: Opaque
+{{- end }}
 {{- end }}

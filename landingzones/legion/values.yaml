@@ -28,7 +28,7 @@ interface:
     # root with --platform linux/arm64 --provenance=false and
     # --build-arg VERSION=<tag> (README "Image"). The footer of every page
     # shows that version.
-    tag: "0.11.1"
+    tag: "0.12.0"
     pullPolicy: IfNotPresent
   # The file server's own ports (interface/README.md in the legion repo).
   port: 8080        # the pages; the only port the Service and the route reach
@@ -48,7 +48,7 @@ interface:
       memory: 64Mi
 
 # Legate: the API the view reads from (legion HLD-LEG-003 to HLD-LEG-006), as
-# legion's master stands at v0.11.1. It has the gate (every call carries a
+# legion's master stands at v0.12.0. It has the gate (every call carries a
 # credential), the sign-in through Legion's GitHub App, a database, the
 # registry of enlisted products, and it reads each product repository's main
 # branch on GitHub, live. Since 0.4.0 the backlog of a product is kept in the
@@ -70,7 +70,7 @@ legate:
     # The version the image was built as (build argument VERSION) and its tag
     # are the same text by convention: one version for a release, the same for
     # the interface's image. The commit is tagged v<tag> in the legion repo.
-    tag: "0.11.1"
+    tag: "0.12.0"
     pullPolicy: IfNotPresent
   # Legion's own fabrica images (legion PRD-LEG-004/REQ-33): each with its
   # path in Harbor, its tag and its DIGEST. Every instance writes them to the
@@ -83,6 +83,24 @@ legate:
   #  - name: legion/fabrica-stub
   #    tag: "0.2-1"
   #    digest: sha256:...
+  # The installation's table of the prices of the models, in US dollars a
+  # million tokens, each in quotes (legion legate/README.md, "Configuration";
+  # ADR-LEG-036/DEC-02). Legate prices a fabrica's usage by the model it
+  # names; without a row for that model the cost is incomplete. Read at
+  # legate's start. Set per environment, from the provider's prices.
+  prices: []
+  #  - model: claude-opus-5-5
+  #    input: "5"
+  #    output: "25"
+  #    cache_read: "0.5"
+  #    cache_written: "6.25"
+  # What every start of a fabrica is given (ADR-LEG-035/DEC-05;
+  # ADR-LEG-036/DEC-04): the model, the US dollars and the turns a start may
+  # spend. Left out, legate's defaults (claude-opus-5-5, "5", 100).
+  fabricae: {}
+  #  model: claude-opus-5-5
+  #  cap_cost: "5"
+  #  cap_turns: 100
   # Legion's own address, as a browser names it in `Origin`. The sign-in's
   # cookie is bound to it. The callback is this address + /api/sign-in/callback,
   # and the app's registration on GitHub must name exactly that.
@@ -256,6 +274,14 @@ nats:
 fabricae:
   enabled: false
   namespace: legion-fabricae
+  # The key of the model provider, one per product (legion ADR-LEG-035/DEC-07;
+  # centurion/README.md, "The model key"): the secret
+  # legion-model-key-<product> of the namespace of the fabricae, with the key
+  # api-key, which the centurion mounts into each fabrica of the product. A
+  # start for a product without one is refused. Each value is the ciphertext
+  # of the key, sealed for that namespace and that secret's name.
+  modelKeys: {}
+  #  <product>: AgB...
 
 # The cluster's centurion (legion HLD-LEG-002 block 5; centurion/README.md,
 # "What a deployment has to set"): one pod in the namespace of the fabricae
@@ -269,7 +295,7 @@ centurion:
   image:
     repository: harbor.lab.local/legion/centurion
     # The release of Legion, the same as legate's.
-    tag: "0.11.1"
+    tag: "0.12.0"
     pullPolicy: IfNotPresent
   # The place, as it was admitted (POST /places), and how many fabricae it
   # runs at once; the same number it was admitted with.
