@@ -112,9 +112,12 @@ nats:
     legateUser: "UBG3OCFMEQOPLY45O6DPBACO37HR5OQOE2IFYBKFJTQSZEBVJOTH7KDI"
     calloutIssuer: "ABNGNKPMIX4TK7JQKE7V2S2IZGSMQC5AXDSP7P6UH27HVDIS6Z2Q5UKB"
     calloutXKey: "XBEYWI2VCJOUD4S22CCEXNAGEIHFCITOKGPRKXTEYIMRPWXIKTMT7RCN"
+# END .scripts/seal-legion-nats.sh
+
+# The fabricae's namespace on (.scripts/seal-legion-nats.sh keeps this key
+# and what is under it).
 fabricae:
   enabled: true
-# END .scripts/seal-legion-nats.sh
   # The key of the model provider for each product's fabricae, sealed for
   # namespace legion-fabricae and the secret legion-model-key-<product>
   # (landingzones/legion/values.yaml, fabricae.modelKeys).
