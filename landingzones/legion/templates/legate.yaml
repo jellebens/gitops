@@ -40,10 +40,15 @@ data:
   # legate does not start with `products` in this file. `images` are
   # Legion's own fabrica images, which every instance writes to the list of
   # admitted images at its start.
+  # `prices` and `fabricae` (legate 0.12.1): the table of the prices of the
+  # models, and the model and caps of every start (values.yaml).
   legate.yaml: |
-    {{- if .Values.legate.images }}
-    images:
-      {{- toYaml .Values.legate.images | nindent 6 }}
+    {{- $c := dict }}
+    {{- with .Values.legate.images }}{{ $_ := set $c "images" . }}{{ end }}
+    {{- with .Values.legate.prices }}{{ $_ := set $c "prices" . }}{{ end }}
+    {{- with .Values.legate.fabricae }}{{ $_ := set $c "fabricae" . }}{{ end }}
+    {{- if $c }}
+    {{- toYaml $c | nindent 4 }}
     {{- else }}
     {}
     {{- end }}
@@ -75,7 +80,7 @@ spec:
       annotations:
         # The configuration is read at the start only; the secrets are read
         # as they are needed and want no restart.
-        checksum/config: {{ .Values.legate.images | toYaml | sha256sum }}
+        checksum/config: {{ list .Values.legate.images .Values.legate.prices .Values.legate.fabricae | toYaml | sha256sum }}
     spec:
       # Its own service account, whose token is mounted: legate lists the
       # Deployments of the products with it, and nothing more
