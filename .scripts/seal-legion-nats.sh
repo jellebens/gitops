@@ -119,13 +119,29 @@ top = [
     '    legateUser: "%s"' % e["K_USER"],
     '    calloutIssuer: "%s"' % e["K_ISSUER"],
     '    calloutXKey: "%s"' % e["K_XKEY"],
-    "fabricae:",
-    "  enabled: true",
     E2,
 ]
 while lines and lines[-1] == "":
     lines.pop()
-lines += [""] + top + [""]
+lines += [""] + top
+
+# The fabricae's namespace on. `fabricae:` is kept outside the block above,
+# so that what else is under it (modelKeys, sealed by seal-model-key.sh)
+# survives a re-run; a file of before, whose `fabricae:` was in the block,
+# gets a new one here.
+if "fabricae:" in lines:
+    i = lines.index("fabricae:") + 1
+    j, found = i, False
+    while j < len(lines) and (lines[j].startswith(" ") or lines[j] == ""):
+        if lines[j].startswith("  enabled:"):
+            lines[j], found = "  enabled: true", True
+            break
+        j += 1
+    if not found:
+        lines[i:i] = ["  enabled: true"]
+else:
+    lines += ["", "fabricae:", "  enabled: true"]
+lines += [""]
 open(path, "w", encoding="utf-8", newline="\n").write("\n".join(lines))
 PY
 echo "sealed into $F; NATS, the fabricae's namespace and image admission are ON there"
