@@ -91,7 +91,7 @@ Reused shipped rules — cerberus routes these straight from `ALERTS`:
 | `landingzones/jupiter-central` forecast (`forecast-service`) | `JupiterForecastServiceDown`, `JupiterForecastArtifactStale`, `JupiterForecastTrainingFailing` | `infra` |
 | `landingzones/jupiter-central` reporting (`reporting-savings-source`) | `JupiterSavingsNotIndependent` (#181 — savings-source not independent / source-flag). The zeus-joined `reporting-savings-parity` rules (`JupiterReportingSavingsParityNoData`, `…Diverged`) were **retired 2026-11-11** (zeus at 0 replicas since #169) | `infra` |
 | ~~`landingzones/jupiter-shadow` (`jupiter-shadow`)~~ | **Retired 2026-11-11** — `JupiterShadowHarnessNoData`, `JupiterShadowLogicDivergence`, `JupiterShadowSetpointDelta`, `JupiterShadowGuardConflict`, `JupiterShadowLogicGateBlind` all joined `zeus_*`; rules disabled, dashboard kept | — |
-| `platform/mqtt` (`emqx`) | `EMQXNodeDown`, `EMQXQuorumLost`, `EMQXQueueSaturation`, `EMQXAuthFailureSpike`, `EMQXClusterPartition` | `infra` |
+| `platform/mqtt` (`emqx`) | `EMQXNodeDown`, `EMQXNodeMissing`, `EMQXQuorumLost`, `EMQXQueueSaturation`, `EMQXAuthFailureSpike`, `EMQXClusterPartition` | `infra` |
 | `platform/longhorn` (`longhorn`) | `LonghornVolumeFaulted`, `LonghornVolumeDegraded`, `LonghornRebuildStorm`, `LonghornNodeNotReady`, `LonghornNodeStorageAboveThreshold` | `infra` |
 | `landingzones/hermes` backup | `HermesBackupNotRun` | `hermes` |
 | kube-prometheus-stack built-ins | `TargetDown`, `KubePodCrashLooping`, `KubePodNotReady`, `KubeContainerWaiting`, `KubeDeploymentReplicasMismatch`, `KubeJobFailed`, `KubeNodeNotReady`, `Watchdog` (ignore — always-firing heartbeat) | `infra` |
