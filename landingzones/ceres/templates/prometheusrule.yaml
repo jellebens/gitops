@@ -32,6 +32,25 @@ spec:
           annotations:
             summary: "ceres Vertumnus {{ "{{" }} $labels.job {{ "}}" }} is not being scraped"
             description: "No scrape of {{ "{{" }} $labels.job {{ "}}" }} for 10 min — the Vertumnus is down or wedged; its unit is unattended."
+        - alert: CeresVertumnusNoReplica
+          # The gap CeresVertumnusDown leaves: a pod that never starts (stuck
+          # ContainerCreating, Pending, ImagePullBackOff) has no scrape target,
+          # so `up` does not exist and `up == 0` stays silent. That hid a
+          # forecast-service outage for ~38h on 2026-12-02 (jupiter-central
+          # README). kube-state-metrics still sees the Deployment: it wants a
+          # replica and has none available. A unit scaled to 0 on purpose
+          # (spec replicas 0) does not alert.
+          expr: >-
+            kube_deployment_spec_replicas{namespace="ceres", deployment=~"ceres-vertumnus-.*"} > 0
+            unless on (deployment)
+            kube_deployment_status_replicas_available{namespace="ceres", deployment=~"ceres-vertumnus-.*"} > 0
+          for: 10m
+          labels:
+            severity: critical
+            service: ceres
+          annotations:
+            summary: "ceres Vertumnus {{ "{{" }} $labels.deployment {{ "}}" }} has no running pod"
+            description: "Deployment {{ "{{" }} $labels.deployment {{ "}}" }} has had no available replica for 10 min (pod not starting or not ready: check its events) — its unit is unattended."
         - alert: CeresUnitOffline
           # The node's LWT says offline: no telemetry, no dosing possible.
           expr: ceres_unit_online == 0

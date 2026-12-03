@@ -117,11 +117,11 @@ clients must trust that CA:
 - **k3s nodes (pulling from Harbor):** done since 2026-10-08 by homelab
   `roles/k3s` (`--tags registries`, jellebens/homelab#4; see that role's README).
   Every node has the lab CA at `/etc/rancher/k3s/lab-root-ca.crt`, a
-  `registries.yaml` that trusts it for `harbor.lab.local`, and an `/etc/hosts` pin
-  `192.168.50.200 harbor.lab.local`. The pin is required: containerd's Go resolver
-  never sends `*.local` names to DNS (AGENTS.md pitfall). **If the gateway VIP ever
-  moves, update `k3s_private_registries` in homelab and rerun**, or every node loses
-  Harbor. A pod can use `image: harbor.lab.local/<project>/<repo>:<tag>`. Public
+  `registries.yaml` that trusts it for `harbor.lab.local`. The name resolves
+  through the lab DNS (no `/etc/hosts` pin since jellebens/homelab#11). That only
+  works because the nodes list only lab.local-aware DNS servers (`.144`, `.180`;
+  homelab `roles/network`, `network_dns_servers`). See the AGENTS.md pitfall on
+  musl. A pod can use `image: harbor.lab.local/<project>/<repo>:<tag>`. Public
   projects such as `library` need no pull secret.
 - **Pull secrets:** declare a robot account per project in `bootstrap.robots`
   (below), and seal its `dockerconfigjson` into the namespace that pulls.

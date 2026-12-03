@@ -288,7 +288,9 @@ ACLs; the two halves are independent.
   individually** every 30s (job label `mqtt-headless`). Per-node stats matter:
   quorum, VM load, and each node's view of the cluster.
 - **Alerts** (PrometheusRule `mqtt`, USE method): `EMQXNodeDown` /
-  `EMQXQuorumLost` (critical), `EMQXQueueSaturation`, `EMQXAuthFailureSpike`
+  `EMQXNodeMissing` / `EMQXQuorumLost` (critical; `EMQXNodeMissing` is the
+  kube-state-metrics view, for a broker pod that never starts and so has no
+  scrape target for `EMQXNodeDown` to see), `EMQXQueueSaturation`, `EMQXAuthFailureSpike`
   (credential canary) and `EMQXClusterPartition` (warning). Thresholds are
   conservative for a quiet broker — revisit with real traffic.
 - Gauges are point-in-time per node (no `node` label in the text output; the

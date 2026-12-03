@@ -33,6 +33,22 @@ spec:
           annotations:
             summary: EMQX broker node is down
             description: 'Prometheus has not been able to scrape {{ "{{ $labels.pod }}" }} (/api/v5/prometheus/stats) for 5m. One node down is survivable (3-node mnesia cluster) but redundancy is reduced.'
+        - alert: EMQXNodeMissing
+          # The gap EMQXNodeDown leaves: a broker pod that never starts (stuck
+          # ContainerCreating on its PVC, Pending, ImagePullBackOff) has no pod
+          # IP, so it is no scrape target, `up` does not exist for it and
+          # `up == 0` stays silent; EMQXQuorumLost only fires once TWO are
+          # gone. kube-state-metrics still sees the StatefulSet short of its
+          # replicas. 10m rides out a rolling restart (one pod at a time).
+          expr: >-
+            kube_statefulset_status_replicas_ready{namespace="mqtt", statefulset="mqtt"}
+            < kube_statefulset_replicas{namespace="mqtt", statefulset="mqtt"}
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: EMQX broker node is missing (pod not starting or not ready)
+            description: 'StatefulSet mqtt has had fewer ready pods than its replicas for 10m. One node missing is survivable (3-node mnesia cluster) but redundancy is reduced — check pods and their events in ns mqtt.'
         - alert: EMQXQuorumLost
           # Fewer than 2 of the 3 brokers scrapeable -> the cluster can no
           # longer tolerate another loss, or is already down. `or vector(0)`

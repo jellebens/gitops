@@ -218,8 +218,18 @@ Longhorn replicas mean the artifacts themselves survive.
 
 - **ServiceMonitor** on `/metrics` (port 8080; the 0.3.0 image ships it from
   day one — no price-style 404 window).
-- `JupiterForecastServiceDown` — `up==0` 10m (warning; consumers fall back
-  to their last fetch or local baseline forecaster).
+- `JupiterForecastServiceDown` — `up==0` **or no `up` series at all**, 10m
+  (warning; consumers fall back to their last fetch or local baseline
+  forecaster). The `absent()` half matters: a pod that never starts has no
+  scrape target, so `up` does not exist and `up==0` alone never fires. That
+  happened from 2026-12-02 ~06:25Z to 2026-12-03 19:51Z (~38h): a node reboot
+  left the `forecast-artifacts` ext4 filesystem with errors the automatic
+  fsck could not fix, the pod sat in `ContainerCreating`, every
+  `forecast-train` Job hung on the same volume until its 30m deadline, and
+  this alert stayed silent. Repair (the volume is attached but not mounted
+  while the pod is stuck, so nothing needs scaling down): take a Longhorn
+  snapshot, then on the node holding the volume run
+  `e2fsck -fy /dev/longhorn/<pv-name>`; the pod mounts on its next retry.
 - `JupiterForecastArtifactStale` — `jupiter_forecast_artifact_age_seconds`
   > 24h sustained 1h (warning): four consecutive missed/failed 6-hourly
   trainings, or the CronJob left suspended. Gauge updates at serve time, so
