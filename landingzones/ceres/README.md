@@ -89,7 +89,10 @@ the retained ledger stays) and `ceres.enabled: true` back in
 ## Alerts (architecture §8 R2)
 
 `templates/prometheusrule.yaml`: `CeresVertumnusDown` (no scrape 10 min,
-critical), `CeresUnitOffline` (LWT offline 15 min, critical),
+critical), `CeresVertumnusNoReplica` (the Deployment wants a pod and has none
+available for 10 min, critical: catches a pod that never starts, which has no
+scrape target for `CeresVertumnusDown` to see), `CeresUnitOffline` (LWT offline
+15 min, critical),
 `CeresReadingsStale` (pH older than `prometheusRule.readingsStaleSeconds`,
 warning), `CeresPlantHealth` (every `ceres_alert_active{condition}` the
 Vertumnus raises, warning). Routed through Alertmanager like every other zone.
