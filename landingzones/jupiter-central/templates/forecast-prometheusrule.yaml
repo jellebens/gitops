@@ -24,17 +24,29 @@ spec:
           # for the same reason: consumers degrade gracefully (last fetched
           # forecast if it still covers, else the cell's local dependency-free
           # BaselineForecaster) — the battery keeps being commanded.
-          expr: up{job="forecast-service",namespace="jupiter-central"} == 0
+          #
+          # `or absent(...)` is load-bearing. A pod that never starts (stuck
+          # ContainerCreating on a volume that will not mount, Pending,
+          # ImagePullBackOff) has no endpoint, so Prometheus has no target and
+          # `up` does not exist at all: `up == 0` alone stays silent. That is
+          # how the service was down for ~38h from 2026-12-02 without this
+          # alert firing (README "Monitoring & alerting").
+          expr: >-
+            up{job="forecast-service",namespace="jupiter-central"} == 0
+            or
+            absent(up{job="forecast-service",namespace="jupiter-central"})
           for: 10m
           labels:
             severity: warning
           annotations:
-            summary: jupiter forecast-service metrics target is down
+            summary: jupiter forecast-service is down (not scrapeable or no running pod)
             description: >-
-              Prometheus has not been able to scrape forecast-service /metrics
-              for 10m. Consumers fall back to their last fetched forecast or
-              their local baseline forecaster, but the central forecast path
-              is unobserved.
+              For 10m Prometheus has either failed to scrape forecast-service
+              /metrics or found no forecast-service target at all (no running
+              pod: check `kubectl -n jupiter-central get pods` and the pod
+              events, e.g. a forecast-artifacts volume that will not mount).
+              Consumers fall back to their last fetched forecast or their
+              local baseline forecaster, and the trainer cannot run either.
         - alert: JupiterForecastArtifactStale
           # The serving side's model-age gauge (seconds since the artifact's
           # trained_at, updated at serve time — it only moves while consumers
