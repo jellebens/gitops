@@ -34,7 +34,14 @@ secret:
 forecast:
   trainer:
     # Sealed INFLUX_TOKEN added 2026-07-04 (owner-sealed) — trainer live.
-    suspend: false
+    # PAUSED 2026-12-07 (incident docs/incidents/2026-12-07-forecast-poisoned-by-bluetti-glitch.md):
+    # since ~12-02 the Bluetti AC-out sensor emits garbled uint32 readings
+    # (58M-3.2G W) that land in jupiter_load_history and poison critical_load,
+    # making every lar plan Infeasible. The data was repaired and the artifact
+    # retrained clean at 06:45Z; this keeps that artifact in service until the
+    # trainer/lar outlier guard ships. Flip back to false in the release that
+    # deploys the guard. Expect JupiterForecastArtifactStale after ~24h paused.
+    suspend: true
   secret:
     sealedSecret:
       enabled: true
