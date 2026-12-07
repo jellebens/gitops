@@ -80,7 +80,9 @@ image:
   # spike_responder.battery_grid_input_zero_guard. Tag and flag ship together.
   # 0.22.3 (jupiter #161, incident 2026-12-07): a house-load reading above 20 kW
   # (the garbled Bluetti AC-out uint32 values) is a failed read, never banked.
-  tag: "0.22.3"
+  # 0.22.4 (jupiter #164): the same bound on the Bluetti grid-in (spike responder
+  # #178 subtrahend -> no sample) and grid-in/AC-out (measured mode withheld).
+  tag: "0.22.4"
   pullPolicy: IfNotPresent
 
 # Single control loop per site. NEVER run two side by side — two cells for one
