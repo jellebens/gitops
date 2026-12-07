@@ -78,7 +78,9 @@ image:
   # 0.22.2 (#359, jupiter #157): Bluetti BLE zero-flap guard for the #178 spike
   # correction + measured mode, enabled below via
   # spike_responder.battery_grid_input_zero_guard. Tag and flag ship together.
-  tag: "0.22.2"
+  # 0.22.3 (jupiter #161, incident 2026-12-07): a house-load reading above 20 kW
+  # (the garbled Bluetti AC-out uint32 values) is a failed read, never banked.
+  tag: "0.22.3"
   pullPolicy: IfNotPresent
 
 # Single control loop per site. NEVER run two side by side — two cells for one

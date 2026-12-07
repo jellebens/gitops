@@ -70,12 +70,12 @@ Reverted: nothing.
 
 - [x] Repair InfluxDB data and retrain (2026-12-07).
 - [x] Suspend `forecast-train` until the guard ships (this PR).
-- [ ] Outlier guard in lar `house_load_kw`, reporting `load_history` and the trainer (jupiter PR into develop).
-- [ ] Release the guard, then set `forecast.trainer.suspend: false`.
+- [x] Outlier guard in lar `house_load_kw`, reporting `load_history` and the trainer (jupiter #161, released in v0.22.3).
+- [x] Release the guard, then set `forecast.trainer.suspend: false` (2026-12-07).
 - [ ] Diagnose the Bluetti AC-out sensor on vesta (owner).
 - [ ] Check whether the garbled readings also triggered the peak-load responder.
 - [ ] Revisit ADR-0029 (act on Infeasible) — owner decision.
 
 ## References
 
-gitops: this PR · jupiter: guard PR (pending) · related: [2026-10-31 Bluetti feed blackout](2026-10-31-bluetti-feed-blackout-33h-and-uncontrolled-drain.md), [2026-08-31 Bluetti staleness deadlock](2026-08-31-bluetti-staleness-deadlock.md) · ADR-0029 (jupiter).
+gitops #610, #611 (pause), the v0.22.3 deploy · jupiter #161 (guard), #163 (release v0.22.3) · related: [2026-10-31 Bluetti feed blackout](2026-10-31-bluetti-feed-blackout-33h-and-uncontrolled-drain.md), [2026-08-31 Bluetti staleness deadlock](2026-08-31-bluetti-staleness-deadlock.md) · ADR-0029 (jupiter).

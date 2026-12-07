@@ -184,7 +184,10 @@ forecast:
     # 0.22.0 (#323, jupiter ADR-0031): the trainer masks placeholder / zero /
     # flat / carried hours (default on), ac_max_staleness_hours defaults to 48 h,
     # and exports jupiter_forecast_training_masked_fraction{target}.
-    tag: "0.22.0"
+    # 0.22.3 (jupiter #161, incident 2026-12-07): the trainer also masks
+    # critical_load hours above 20 kWh (reason "implausible"; sites[].max_hourly_kwh,
+    # default 20, null disables). Images < 0.22.3 reject that key.
+    tag: "0.22.3"
     pullPolicy: IfNotPresent
 
   # Central singleton, same reasoning as the price-service: the artifact PVC
@@ -446,7 +449,10 @@ reporting:
     # succeeds and stage=ledger_write failures are counted).
     # 0.22.1 (#328): the ledger re-applies the grafana read grants on every
     # connection (gauge jupiter_reporting_ledger_grafana_grants_ok).
-    tag: "0.22.1"
+    # 0.22.3 (jupiter #161, incident 2026-12-07): the load-history writer drops
+    # house_load_w samples above 20 kW (garbled Bluetti AC-out readings) before
+    # integrating an hour.
+    tag: "0.22.3"
     pullPolicy: IfNotPresent
 
   # Central singleton, single writer of the durable jupiter_* series (see the
