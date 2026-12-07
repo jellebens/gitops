@@ -40,7 +40,7 @@ data:
   # legate does not start with `products` in this file. `images` are
   # Legion's own fabrica images, which every instance writes to the list of
   # admitted images at its start.
-  # `prices` and `fabricae` (legate 0.14.0): the table of the prices of the
+  # `prices` and `fabricae` (legate 0.15.1): the table of the prices of the
   # models, and the model and caps of every start (values.yaml).
   legate.yaml: |
     {{- $c := dict }}
