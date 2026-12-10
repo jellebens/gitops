@@ -227,8 +227,9 @@ thresholds were tuned; the 10-07, 10-08 and 10-14 episodes are already gone:
   **not shipped**: the `ac` read (`entities.ac_power` =
   `sensor.office_a_c_power`) fails every cycle (~95 errors/day since at least
   10-17), so the all-reads gauge is 0 about 95 % of the time and the rule would
-  fire permanently. Fix the entity (or give the gauge a `read` label in the
-  lar) first — separate card.
+  fire permanently. **2026-12-10:** the A/C plug was decommissioned and
+  `entities.ac_power` is now empty, so the `ac` read is skipped and the gauge
+  should read 1 again; the rule can be reconsidered once that holds.
 
 ## Known gotchas
 
