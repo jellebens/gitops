@@ -272,8 +272,9 @@ spec:
     # NOT USED: jupiter_lar_ha_read_ok. Its `ac` read (entities.ac_power =
     #   sensor.office_a_c_power) has failed every cycle since at least 10-17
     #   (~95 errors/day), so the all-reads gauge is 0 about 95 % of the time
-    #   and `== 0 for 20m` would be a permanently-firing alert. Fix the entity
-    #   (or give the gauge a `read` label) first - separate card.
+    #   and `== 0 for 20m` would be a permanently-firing alert. 2026-12-10:
+    #   the plug is decommissioned and entities.ac_power is now empty (read
+    #   skipped); revisit this rule once the gauge holds at 1.
     #
     # CADENCE: one placeholder reject per 15-min planning cycle while a hold
     #   lasts (4/h). Windows are sized so that a sustained hold keeps the

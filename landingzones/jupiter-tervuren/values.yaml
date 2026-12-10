@@ -276,7 +276,11 @@ siteConfig:
     ac_output_power: sensor.office_buzzbrick_ap3002532000565690_alternating_current_out_power
     house_load_power: sensor.office_buzzbrick_ap3002532000565690_alternating_current_out_power
     house_load_is_counter: false
-    ac_power: sensor.office_a_c_power
+    # The dedicated A/C smart plug (sensor.office_a_c_power) is DECOMMISSIONED
+    # (owner, 2026-12-10). It was unavailable in HA from at least 10-17, so the
+    # lar's `ac` read failed every cycle and pinned jupiter_lar_ha_read_ok at 0.
+    # The read only fed realized telemetry, never control. Empty = not read.
+    ac_power: ""
     solar_power: sensor.office_buzzbrick_ap3002532000565690_photovoltaics_input_power
     current_price: ""
     capacity_peak_power: sensor.fluvius_meter_1sag1100121989_peak_power
