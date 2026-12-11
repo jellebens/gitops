@@ -1,0 +1,25 @@
+# Central logging — the namespaced extras around the two external charts
+# (grafana/loki in ns loki, grafana/alloy in ns alloy), which are configured by
+# .config/<env>/loki.yaml and .config/<env>/alloy.yaml. README.md here.
+
+# Scoped, INGRESS-ONLY CiliumNetworkPolicies (repo convention,
+# docs/network-policies.md): egress stays fully open, so Alloy reaches the
+# kube-apiserver (pod discovery) and Loki without an egress rule.
+networkPolicy:
+  enabled: true
+  loki:
+    namespace: loki
+    # Loki's HTTP port: push API, query API and /metrics.
+    httpPort: 3100
+    # Namespace of the log shippers that push (Alloy).
+    pushNamespace: alloy
+    # Namespaces that query Loki and scrape its /metrics: Grafana and
+    # Prometheus (kube-prometheus-stack) both live in observability.
+    queryNamespaces:
+      - observability
+  alloy:
+    namespace: alloy
+    # Alloy's HTTP server: /metrics, /-/ready and its debug UI.
+    httpPort: 12345
+    # Namespace of the Prometheus that scrapes Alloy's /metrics.
+    metricsScrapeNamespace: observability

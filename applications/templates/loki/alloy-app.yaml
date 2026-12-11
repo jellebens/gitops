@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alloy
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    # Log shipper (DaemonSet, one pod per node), tails /var/log/pods into
+    # Loki. After loki (19) so the push target exists.
+    argocd.argoproj.io/sync-wave: "20"
+spec:
+  project: platform-services
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: alloy
+  sources:
+    - repoURL: {{ .Values.repos.alloy.url | quote }}
+      chart: alloy
+      targetRevision: {{ .Values.repos.alloy.targetRevision | quote }}
+      helm:
+        releaseName: alloy
+        ignoreMissingValueFiles: true
+        valueFiles:
+          - $values/.config/shared/values.yaml
+          - $values/.config/{{ .Values.environment | default "lab" }}/values.yaml
+          - $values/.config/{{ .Values.environment | default "lab" }}/alloy.yaml
+    - repoURL: {{ .Values.repos.config.url | quote }}
+      targetRevision: {{ .Values.repos.config.targetRevision | quote }}
+      ref: values
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

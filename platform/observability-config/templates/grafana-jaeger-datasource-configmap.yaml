@@ -28,3 +28,18 @@ data:
         url: http://jaeger-query.jaeger:16686
         isDefault: false
         editable: false
+        # Trace -> logs: from a span, the Loki lines written in its trace
+        # (trace_id is structured metadata, set by Alloy; Loki datasource in
+        # grafana-loki-datasource-configmap.yaml). The custom query searches
+        # every namespace in the span's window +-5 min, as the spans carry no
+        # resource attribute that maps to a Loki label for all emitters.
+        # `$$` escapes Grafana's env-var expansion in provisioning files.
+        jsonData:
+          tracesToLogsV2:
+            datasourceUid: loki
+            spanStartTimeShift: "-5m"
+            spanEndTimeShift: "5m"
+            filterByTraceID: true
+            filterBySpanID: false
+            customQuery: true
+            query: '{namespace=~".+"} | trace_id="$${__span.traceId}"'
