@@ -118,7 +118,10 @@ name: ceres
 #          lesson on a volume the tank level contradicts). Image tags only.
 # 0.27.8 = CeresVertumnusNoReplica: a Vertumnus pod that never starts has no scrape target, so
 #          CeresVertumnusDown (up == 0) cannot see it. Alert rule only.
-version: 0.27.8
+# 0.27.9 = ceres annona 0.14.0 (ADR-0024): a pest is a record — POST / GET /units/<id>/pest-events (migration 0007,
+#          a log only, nothing projected); it carries annona 0.13.1 (the settle rule in ceres_shared 0.17.0, no
+#          behaviour change). Image tag only.
+version: 0.27.9
 type: application
 appVersion: "0.27.0"
 description: Ceres landing zone — one self-learning Vertumnus per hydroponic unit (ceres ADR-0007/0010), rendered from the units map
