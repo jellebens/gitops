@@ -1,0 +1,40 @@
+# Loki datasource for Grafana, provisioned via a STATIC file mount
+# (grafana.extraConfigmapMounts in .config/<env>/observability.yaml) — the same
+# pattern as the Jaeger and InfluxDB datasources, for the same reason (the
+# datasource sidecar loses the boot race and its reload call 403s).
+#
+# No secret material: Loki runs single-tenant (auth_enabled false) and is
+# reachable only in-cluster from ns observability (CNP in platform/loki-config).
+#
+# derivedFields: a log line's trace_id (structured metadata, set by Alloy from
+# JSON lines, .config/lab/alloy.yaml) becomes a link to that trace in the
+# Jaeger datasource (uid jaeger, grafana-jaeger-datasource-configmap.yaml).
+# matcherType label matches labels and structured metadata (Grafana 13).
+# `$$` escapes Grafana's env-var expansion in provisioning files.
+#
+# NOTE: deliberately has NO grafana_datasource label (duplicate uid otherwise).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-loki-datasource
+  namespace: observability
+data:
+  loki.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Loki
+        uid: loki
+        type: loki
+        access: proxy
+        url: http://loki.loki.svc.cluster.local:3100
+        isDefault: false
+        editable: false
+        jsonData:
+          maxLines: 1000
+          derivedFields:
+            - name: TraceID
+              matcherType: label
+              matcherRegex: trace_id
+              datasourceUid: jaeger
+              url: "$${__value.raw}"
+              urlDisplayLabel: View trace in Jaeger

@@ -1,0 +1,101 @@
+# Loki — central log store, lab env (grafana/loki chart, SingleBinary mode).
+# Chart + version: .config/shared/values.yaml repos.loki. Namespace: loki.
+# Logs are shipped by Grafana Alloy (.config/lab/alloy.yaml, a DaemonSet that
+# tails /var/log/pods on every node) and read by Grafana (Loki datasource in
+# platform/observability-config). README: platform/loki-config/README.md.
+#
+# Endpoints (in-cluster, CNP-scoped in platform/loki-config):
+#   push   http://loki.loki.svc.cluster.local:3100/loki/api/v1/push  (from ns alloy)
+#   query  http://loki.loki.svc.cluster.local:3100                   (from ns observability)
+#
+# Sizing (homelab, 6x arm64 Pi nodes): ONE replica, all components in one
+# process, chunks + TSDB index on the local filesystem of a Longhorn RWO
+# volume. Not HA on purpose: logs are a diagnostic aid, not on any control
+# path; a restart loses at most the unflushed head (the WAL replays it).
+deploymentMode: SingleBinary
+
+loki:
+  # Official multi-arch image; linux/arm64 present in the manifest list
+  # (verified against the Docker Hub registry API for this exact tag). The
+  # chart's own default tag lags its appVersion, so the tag is pinned here and
+  # bumped together with repos.loki.targetRevision.
+  image:
+    tag: 3.6.20
+  # Single tenant ("fake"): no X-Scope-OrgID needed by Alloy or Grafana.
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem
+  schemaConfig:
+    configs:
+      - from: "2026-12-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: index_
+          period: 24h
+  # Merged into the chart's default limits_config (Helm merges maps).
+  limits_config:
+    # Retention: 14 days, enforced by the compactor below.
+    retention_period: 336h
+    # trace_id / span_id ride as structured metadata (Alloy), not labels.
+    allow_structured_metadata: true
+  compactor:
+    retention_enabled: true
+    delete_request_store: filesystem
+    working_directory: /var/loki/compactor
+  pattern_ingester:
+    enabled: false
+  # No anonymous usage reporting to grafana.com from the lab.
+  analytics:
+    reporting_enabled: false
+
+singleBinary:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+  persistence:
+    enabled: true
+    # Block storage (Longhorn RWO), like Jaeger's Badger store. No nas-daily
+    # backup label: 14 days of logs are not worth a nightly NAS copy.
+    storageClass: longhorn
+    size: 20Gi
+
+# Everything the SingleBinary mode does not need is off.
+write:
+  replicas: 0
+read:
+  replicas: 0
+backend:
+  replicas: 0
+gateway:
+  enabled: false
+minio:
+  enabled: false
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+lokiCanary:
+  enabled: false
+test:
+  enabled: false
+# The rules sidecar (ConfigMaps labelled loki_rule): no Loki ruler in use.
+sidecar:
+  rules:
+    enabled: false
+
+# Prometheus scrape of Loki's own /metrics (kube-prometheus-stack, ns
+# observability, selects ServiceMonitors by the release label).
+monitoring:
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    labels:
+      release: kube-prometheus-stack

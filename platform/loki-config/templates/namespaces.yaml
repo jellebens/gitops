@@ -1,0 +1,13 @@
+# The two namespaces of central logging, owned here so the policies of
+# ciliumnetworkpolicy.yaml can be applied BEFORE Loki and Alloy start (this
+# app syncs at wave 18, loki at 19, alloy at 20): both are born policed.
+# Argo applies Namespaces before namespaced objects within one sync.
+{{- range (list .Values.networkPolicy.loki.namespace .Values.networkPolicy.alloy.namespace) }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ . }}
+  labels:
+    app.kubernetes.io/part-of: platform
+{{- end }}

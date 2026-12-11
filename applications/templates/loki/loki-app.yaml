@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: loki
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    # Central log store (SingleBinary). After loki-config (18: namespace +
+    # CNP), alongside jaeger (19); before alloy (20), which pushes to it.
+    argocd.argoproj.io/sync-wave: "19"
+spec:
+  project: platform-services
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: loki
+  sources:
+    - repoURL: {{ .Values.repos.loki.url | quote }}
+      chart: loki
+      targetRevision: {{ .Values.repos.loki.targetRevision | quote }}
+      helm:
+        releaseName: loki
+        ignoreMissingValueFiles: true
+        valueFiles:
+          - $values/.config/shared/values.yaml
+          - $values/.config/{{ .Values.environment | default "lab" }}/values.yaml
+          - $values/.config/{{ .Values.environment | default "lab" }}/loki.yaml
+    - repoURL: {{ .Values.repos.config.url | quote }}
+      targetRevision: {{ .Values.repos.config.targetRevision | quote }}
+      ref: values
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

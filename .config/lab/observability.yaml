@@ -113,6 +113,13 @@ grafana:
       subPath: jaeger.yaml
       configMap: grafana-jaeger-datasource
       readOnly: true
+    # Loki (central logs, platform/loki-config) — same static-mount pattern.
+    # Its derived field links a line's trace_id to the Jaeger datasource.
+    - name: loki-datasource
+      mountPath: /etc/grafana/provisioning/datasources/loki.yaml
+      subPath: loki.yaml
+      configMap: grafana-loki-datasource
+      readOnly: true
     # Annona (PostgreSQL) — ceres card #298, same static-mount pattern.
     - name: ceres-postgres-datasource
       mountPath: /etc/grafana/provisioning/datasources/ceres-postgres.yaml
