@@ -70,10 +70,20 @@ legate:
       output: "40"
       cache_read: "0.2"
       cache_written: "10"
+    - model: claude-sonnet-5-5
+      input: "2"
+      output: "10"
+      cache_read: "0.1"
+      cache_written: "2.5"
+  # Since 2026-12-11 (legion ADR-LEG-055/DEC-01, DEC-02): the fabricae on
+  # Sonnet 5.5, the praetoria and integrations on Opus 5.5, to halve what a
+  # start costs. Back to Opus for the fabricae is this one line.
   fabricae:
-    model: claude-opus-5-5
+    model: claude-sonnet-5-5
     cap_cost: "10"
     cap_turns: 200
+  praetoria:
+    model: claude-opus-5-5
   # Legion's own fabrica image, the stub its manifest names for every
   # component (legion legion.yaml). The digest is the one Harbor holds for
   # harbor.lab.local/legion/fabrica-stub:0.2-1, pushed 2026-11-25.
