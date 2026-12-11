@@ -1,0 +1,79 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- with .Values.networkPolicy.loki }}
+# Scoped, INGRESS-ONLY CiliumNetworkPolicy for Loki (born policed, like
+# Jaeger). A policy with only `ingress` rules puts the endpoint into
+# default-deny for ingress only; egress stays open (docs/network-policies.md).
+#
+# Inbound allowed:
+#   - 3100 (push) from the log shippers' namespace (Alloy).
+#   - 3100 (query API, /metrics) from observability: the Grafana datasource
+#     and the Prometheus ServiceMonitor scrape.
+#   - Every port from Loki's own namespace: the single binary talks to itself
+#     over its Services (memberlist 7946, gRPC 9095 for the compactor).
+# Kubelet probes come from the host identity, admitted by Cilium by default.
+# Separate rules for each peer: never fromEntities and fromEndpoints in one
+# rule (hard rule 4 of docs/network-policies.md).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: loki
+  namespace: {{ .namespace }}
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/part-of: platform
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: loki
+  ingress:
+    # Log push from the shippers.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ .pushNamespace | quote }}
+      toPorts:
+        - ports:
+            - port: {{ .httpPort | quote }}
+              protocol: TCP
+    # Queries (Grafana) and /metrics (Prometheus).
+    - fromEndpoints:
+        {{- range .queryNamespaces }}
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ . | quote }}
+        {{- end }}
+      toPorts:
+        - ports:
+            - port: {{ .httpPort | quote }}
+              protocol: TCP
+    # Loki to itself (memberlist, gRPC).
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ .namespace | quote }}
+{{- end }}
+{{- with .Values.networkPolicy.alloy }}
+---
+# Scoped, INGRESS-ONLY CiliumNetworkPolicy for Alloy. Alloy only reads files
+# and pushes; nothing needs to reach it but Prometheus (/metrics). Its egress
+# stays open: the kube-apiserver for pod discovery, Loki for the push.
+# Kubelet probes come from the host identity, admitted by Cilium by default.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: alloy
+  namespace: {{ .namespace }}
+  labels:
+    app.kubernetes.io/name: alloy
+    app.kubernetes.io/part-of: platform
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: alloy
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ .metricsScrapeNamespace | quote }}
+      toPorts:
+        - ports:
+            - port: {{ .httpPort | quote }}
+              protocol: TCP
+{{- end }}
+{{- end }}

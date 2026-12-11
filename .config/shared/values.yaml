@@ -12,6 +12,18 @@ repos:
     url: https://prometheus-community.github.io/helm-charts
     targetRevision: 92.11.0
 
+  # Central logging (Grafana's chart repo). Loki chart 7.7.0 = Loki 3.6.20
+  # (SingleBinary, .config/lab/loki.yaml pins the image tag: the chart default
+  # lags its appVersion, bump both together); Alloy chart 1.16.1 = Alloy
+  # v1.22.1 (DaemonSet, .config/lab/alloy.yaml). platform/loki-config/README.md.
+  loki:
+    url: https://grafana.github.io/helm-charts
+    targetRevision: 7.7.0
+
+  alloy:
+    url: https://grafana.github.io/helm-charts
+    targetRevision: 1.16.1
+
   certManager:
     url: https://charts.jetstack.io
     targetRevision: v1.21.2
