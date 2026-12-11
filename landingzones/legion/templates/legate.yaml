@@ -47,6 +47,8 @@ data:
     {{- with .Values.legate.images }}{{ $_ := set $c "images" . }}{{ end }}
     {{- with .Values.legate.prices }}{{ $_ := set $c "prices" . }}{{ end }}
     {{- with .Values.legate.fabricae }}{{ $_ := set $c "fabricae" . }}{{ end }}
+    {{- with .Values.legate.praetoria }}{{ $_ := set $c "praetoria" . }}{{ end }}
+    {{- with .Values.legate.integrations }}{{ $_ := set $c "integrations" . }}{{ end }}
     {{- if $c }}
     {{- toYaml $c | nindent 4 }}
     {{- else }}
@@ -80,7 +82,7 @@ spec:
       annotations:
         # The configuration is read at the start only; the secrets are read
         # as they are needed and want no restart.
-        checksum/config: {{ list .Values.legate.images .Values.legate.prices .Values.legate.fabricae | toYaml | sha256sum }}
+        checksum/config: {{ list .Values.legate.images .Values.legate.prices .Values.legate.fabricae .Values.legate.praetoria .Values.legate.integrations | toYaml | sha256sum }}
     spec:
       # Its own service account, whose token is mounted: legate lists the
       # Deployments of the products with it, and nothing more
