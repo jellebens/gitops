@@ -29,6 +29,24 @@ spec:
   sealed for this namespace and its own name, so it opens nowhere else.
 */ -}}
 {{- $ns := .Values.fabricae.namespace }}
+{{- with .Values.fabricae.authority }}
+{{- if .cert }}
+---
+# The authority every fabrica trusts beside the system's (values.yaml,
+# fabricae.authority); the centurion mounts it into each fabrica.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .name }}
+  namespace: {{ $ns }}
+  labels:
+    app.kubernetes.io/name: legion-fabricae
+    app.kubernetes.io/part-of: legion
+data:
+  ca.crt: |
+{{ .cert | indent 4 }}
+{{- end }}
+{{- end }}
 {{- range $product, $key := .Values.fabricae.modelKeys }}
 ---
 apiVersion: bitnami.com/v1alpha1
