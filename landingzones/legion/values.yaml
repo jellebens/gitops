@@ -368,6 +368,20 @@ service:
   type: ClusterIP
   port: 80
 
+# Traces to the platform Jaeger (legion ADR-LEG-046, HLD-LEG-013 block 6; the
+# jupiter / ceres pattern). ONE knob: when enabled, legate, the centurion and
+# the interface's server get OTEL_EXPORTER_OTLP_ENDPOINT. Its PRESENCE is the
+# whole switch in each of them; left out, no span is recorded. The centurion
+# passes the same value on to every fabrica it starts, so legion-fabricae must
+# reach the collector too: both namespaces are in platform/jaeger's
+# networkPolicy.otlpNamespaces. Egress of Legion's namespaces is open, so no
+# egress rule is needed. Fail-open: a down collector costs dropped spans
+# (counted), never a request.
+tracing:
+  enabled: true
+  # gRPC OTLP (4317). The HTTP variant is :4318 with the same host.
+  endpoint: "http://jaeger-collector.jaeger.svc.cluster.local:4317"
+
 # Scoped, INGRESS-ONLY CiliumNetworkPolicy (docs/network-policies.md, the
 # hermes pattern): only the Cilium gateway (reserved `ingress` identity) may
 # reach the pages' port. Egress stays open; the interface makes no outbound

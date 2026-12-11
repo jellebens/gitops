@@ -158,6 +158,12 @@ spec:
             - name: CENTURION_FABRICA_AUTHORITY
               value: {{ .Values.fabricae.authority.name | quote }}
             {{- end }}
+            {{- if .Values.tracing.enabled }}
+            # Traces (values.yaml, tracing): presence is the switch; the
+            # centurion passes it on to every fabrica it starts.
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .Values.tracing.endpoint | quote }}
+            {{- end }}
           resources:
             {{- toYaml $c.resources | nindent 12 }}
           volumeMounts:
