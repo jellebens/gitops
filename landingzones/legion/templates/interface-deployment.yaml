@@ -85,6 +85,11 @@ spec:
               value: {{ .Values.interface.port | quote }}
             - name: PROBE_PORT
               value: {{ .Values.interface.probePort | quote }}
+            {{- if .Values.tracing.enabled }}
+            # Traces (values.yaml, tracing): presence is the switch.
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .Values.tracing.endpoint | quote }}
+            {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.interface.port }}

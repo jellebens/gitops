@@ -72,6 +72,8 @@ networkPolicy:
     - jupiter-central
     - jupiter-tervuren
     - ceres  # card #302: Vertumnus / Annona / Robigus / Carmenta (ceres_shared.tracing)
+    - legion            # legate, the centurion, the interface (landingzones/legion, tracing)
+    - legion-fabricae   # the fabricae, given the endpoint by the centurion
   # Namespace of the Prometheus that scrapes /metrics (kube-prometheus-stack).
   metricsScrapeNamespace: observability
 
