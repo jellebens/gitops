@@ -154,6 +154,10 @@ spec:
               value: {{ $c.fabrica.workspaceSize | quote }}
             - name: CENTURION_STORAGE_CLASS
               value: {{ $c.fabrica.storageClass | quote }}
+            {{- if .Values.fabricae.authority.cert }}
+            - name: CENTURION_FABRICA_AUTHORITY
+              value: {{ .Values.fabricae.authority.name | quote }}
+            {{- end }}
           resources:
             {{- toYaml $c.resources | nindent 12 }}
           volumeMounts:
