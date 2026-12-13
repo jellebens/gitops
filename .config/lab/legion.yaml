@@ -57,7 +57,7 @@ legate:
   # END .scripts/seal-legion-nats.sh
   enabled: true
   # The table of the prices of the models (US dollars a million tokens) and
-  # the model and caps of every start of a fabrica (legion 0.21.0;
+  # the model and caps of every start of a fabrica (legion 0.22.0;
   # landingzones/legion/values.yaml, legate.prices and legate.fabricae).
   prices:
     - model: claude-opus-5-5
@@ -209,6 +209,13 @@ legate:
     - name: legion/fabrica-claude
       tag: "0.21.0"
       digest: sha256:2a6593dbec726c0809e691590fcece8638b1ca6b61fcfcf6a6762ed48ae08e0c
+    # Legion 0.22.0's, as its release pushed them on 2026-12-13.
+    - name: legion/fabrica-stub
+      tag: "0.22.0"
+      digest: sha256:311dca15ac22779ee51848a5ac91adde123de67196500351b2fa2345faba3829
+    - name: legion/fabrica-claude
+      tag: "0.22.0"
+      digest: sha256:e2a1fdf2a99896d89a357663d485cbf69d101d8af45f5bbd35a01b39fc491213
   secrets:
     # Sealed for namespace legion by .scripts/seal-legion-secrets.sh.
     adminToken:
