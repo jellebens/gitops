@@ -36,6 +36,24 @@ spec:
     initdb:
       database: legate
       owner: legate
+  {{- if .Values.postgres.reportRole.enabled }}
+  # The role Grafana's reader signs in as (legion HLD-LEG-014 block 3,
+  # ADR-LEG-058). The operator makes it and takes its password from the
+  # secret named here (sealed by .scripts/seal-legion-report.sh, which seals
+  # the same password for Grafana in ns observability). Legate grants it
+  # USAGE on the schema `report` and SELECT on its views at each start where
+  # the role exists (REPORT_ROLE, default legion_report), and nothing on the
+  # schema `legate`. Until the secret is sealed the operator leaves the role
+  # absent; the dashboard's datasource then fails to connect, nothing else.
+  managed:
+    roles:
+      - name: {{ .Values.postgres.reportRole.name }}
+        ensure: present
+        login: true
+        inherit: true
+        passwordSecret:
+          name: {{ .Values.postgres.reportRole.secret }}
+  {{- end }}
   affinity:
     nodeAffinity:
       requiredDuringSchedulingIgnoredDuringExecution:
@@ -61,4 +79,9 @@ spec:
       # Each instance of legate holds at most eight connections.
       max_connections: "50"
       shared_buffers: "64MB"
+      {{- with .Values.postgres.timezone }}
+      # The views of the schema `report` cut days at midnight in the
+      # database's time zone; this sets where that midnight is.
+      timezone: {{ . | quote }}
+      {{- end }}
 {{- end }}
