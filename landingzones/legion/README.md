@@ -147,45 +147,6 @@ is not restarted.
 The database has no secret of the owner's: CloudNativePG makes the role's
 password and writes it to `legion-pg-app`.
 
-## The report in Grafana
-
-The dashboard "Legion: delivery and cost" (legion HLD-LEG-014 block 3,
-ADR-LEG-058), in Grafana's folder Legion: the cumulative flow of stories,
-the cost per day by model and by agent, the burndown of open tasks and bugs,
-and the days with calls that had no price, for the product chosen at the top,
-over the 31 days legate's views cover.
-
-| Piece | Where |
-| --- | --- |
-| The views `report.story_day`, `report.cost_day`, `report.open_work_day` | made by legate itself (its change 0030, since 0.22.4) |
-| The role `legion_report`, managed by CloudNativePG | `postgres.reportRole`, `templates/postgres-cluster.yaml` |
-| Its password, sealed for ns legion | `templates/postgres-report-sealed-secret.yaml` |
-| The grant of `report` to it | legate, at each of its starts, where the role exists |
-| Days cut at midnight in Brussels | `postgres.timezone` (PostgreSQL's `timezone`) |
-| Grafana's namespace reaching legion-pg on 5432 | `postgres.readers`, CNP `legion-postgres` |
-| The datasource "Legion", uid `legion-pg`, on `legion-pg-ro` | `platform/observability-config`, mounted by `.config/lab/observability.yaml` |
-| The same password, sealed for ns observability | `legionPostgres` in `.config/lab/observability.yaml` |
-| The dashboard | `dashboards/legion-delivery-cost.json`, `templates/dashboard.yaml` |
-
-**Once, the password.** In WSL at the repository's root, on a branch off
-`develop`:
-
-```sh
-.scripts/seal-legion-report.sh
-```
-
-It makes a password, never shows it, seals it for both namespaces and writes
-both files. Commit them together and release. Then restart legate once, so
-that it grants the new role the schema `report` (it grants at its start):
-
-```sh
-kubectl -n legion rollout restart deployment/legion-legate
-```
-
-Check: `kubectl -n legion logs deploy/legion-legate | grep -i report` no
-longer says the role is missing, and the datasource "Legion" in Grafana
-answers its test.
-
 ## NATS
 
 NATS with JetStream is the middleware between Legion and its fabricae

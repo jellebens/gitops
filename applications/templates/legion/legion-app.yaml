@@ -16,11 +16,6 @@ metadata:
     - resources-finalizer.argocd.argoproj.io
   annotations:
     argocd.argoproj.io/sync-wave: "30"
-    # Diff via a server-side dry-run, as ceres does: with a managed role on
-    # legion-pg (legion_report) the local diff drops the operator's defaults
-    # inside the roles list (`connectionLimit: -1`), and the Cluster would be
-    # forever OutOfSync. See AGENTS.md "Known Pitfalls".
-    argocd.argoproj.io/compare-options: ServerSideDiff=true
 spec:
   project: landing-zones
   destination:
