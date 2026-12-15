@@ -11,3 +11,5 @@ Chart.lock
 
 
 .tmp/
+# Crazyflie (cflib) TOC caches written into the working directory
+cache/
