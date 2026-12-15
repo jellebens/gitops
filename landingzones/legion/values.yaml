@@ -219,25 +219,6 @@ postgres:
   storageClass: longhorn
   size: 2Gi
   podMonitor: false
-  # The database's time zone (PostgreSQL's `timezone`). The views of the
-  # schema `report` cut days at midnight in it. Empty: PostgreSQL's default.
-  timezone: ""
-  # The role Grafana's reader signs in as (legion HLD-LEG-014 block 3;
-  # legate's REPORT_ROLE, default legion_report). Its password is sealed per
-  # environment by .scripts/seal-legion-report.sh, as `username` and
-  # `password` for ns legion and the secret below; the SealedSecret renders
-  # only when the blobs are there, and the operator keeps the role absent
-  # until then.
-  reportRole:
-    enabled: false
-    name: legion_report
-    secret: legion-report-db
-    sealedSecret:
-      encryptedData: {}   # { username: "Ag...", password: "Ag..." }
-  # Namespaces whose pods may read the database on its port, beside legate
-  # and the cluster's own instances (ciliumnetworkpolicy.yaml, legion-pg).
-  # Grafana's, for the datasource "Legion".
-  readers: []
   # Labels the operator copies onto every object of the Cluster, the PVCs
   # included (the Longhorn backup group, per environment).
   inheritedLabels: {}
@@ -400,19 +381,6 @@ tracing:
   enabled: true
   # gRPC OTLP (4317). The HTTP variant is :4318 with the same host.
   endpoint: "http://jaeger-collector.jaeger.svc.cluster.local:4317"
-
-# The Grafana dashboard "Legion: delivery and cost" (legion HLD-LEG-014
-# block 3, ADR-LEG-058; dashboards/legion-delivery-cost.json), read from the
-# schema `report` through the datasource "Legion" (uid legion-pg,
-# platform/observability-config). A ConfigMap the kube-prometheus-stack
-# Grafana sidecar finds (label grafana_dashboard, all namespaces), filed in
-# the folder below by the sidecar's folder annotation (FOLDER_ANNOTATION=
-# grafana_folder, .config/lab/observability.yaml); the ceres / jupiter pattern.
-dashboard:
-  enabled: false
-  sidecarLabel: grafana_dashboard
-  folderAnnotation: grafana_folder
-  folder: Legion
 
 # Scoped, INGRESS-ONLY CiliumNetworkPolicy (docs/network-policies.md, the
 # hermes pattern): only the Cilium gateway (reserved `ingress` identity) may

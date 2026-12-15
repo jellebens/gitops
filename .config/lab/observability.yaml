@@ -90,13 +90,6 @@ grafana:
     # jupiter-pg-grafana in ns jupiter-central). optional: same story.
     - name: grafana-jupiter-postgres
       optional: true
-    # Legion (legion HLD-LEG-014 block 3): the datasource "Legion" on
-    # legion-pg reads its password from LEGION_PG_PASSWORD (secret
-    # grafana-legion-postgres, sealed for ns observability by
-    # .scripts/seal-legion-report.sh — the same value as legion-report-db in
-    # ns legion). optional: same story.
-    - name: grafana-legion-postgres
-      optional: true
 
   # The InfluxDB datasource is provisioned via a statically mounted file (the
   # grafana-influxdb-datasource ConfigMap from observability-config), NOT via the
@@ -138,13 +131,6 @@ grafana:
       mountPath: /etc/grafana/provisioning/datasources/jupiter-postgres.yaml
       subPath: jupiter-postgres.yaml
       configMap: grafana-jupiter-postgres-datasource
-      readOnly: true
-    # Legion (PostgreSQL), uid legion-pg — the report of legate's database
-    # (legion HLD-LEG-014 block 3), same static-mount pattern.
-    - name: legion-postgres-datasource
-      mountPath: /etc/grafana/provisioning/datasources/legion-postgres.yaml
-      subPath: legion-postgres.yaml
-      configMap: grafana-legion-postgres-datasource
       readOnly: true
 
   persistence:
@@ -324,14 +310,3 @@ jupiterPostgres:
     # name grafana-jupiter-postgres): the grafana role password, second copy.
     encryptedData:
       JUPITER_PG_PASSWORD: "AgBUNCvzJQ6L5nOL22EMz581lM6OouO3aXWOW67zbr46hSOVChVRMsGGTaxUOpNjmADQT+BM1mSHJ1A3Hfz4qIh1weYRa4Y7Hst4iUqT7bxv2I8MMJPZWYlo00MTDlvObYdbF0o2X0KVOlY81frljWyIU4rbd61Db/5QvXfIQEmYic/h+EZ7JPa1mPeQhxcnh1itZSR/1qtUsZ4d/dBxUYI25sGhgIdljUGlVV/seX4Jgd39KfqQhxy9e2hJEc/xOE8BuUaq3ScLp0pIEN/NRzDy9IIDYWZSarpKBzFiXxoS5B4MRMJUWOfHQ0ZBY5dpT31snoFPlGEVQPV72YO9dtce3UXGUbGkWKNgF+nnGxpqGK82xhDE1SXUtrww8fagrOGFGqHRY7Ayb2qJi6Py1woI1wHYPHIygJqkyNzbGdQW9tNoJx1FXTO1BrdcIpUNuNVLdrlaUk9EDBIw8RKxOqwjS0p8/cRyHXxVYgSGcvRGCnib7fmWxvNXRuYeZIAOvA4D1YxTILDrnvKPKm0BuNJ3iHwNrMxtE+bDcKDwbnYOq/9dl/uyGHVKYlw9GVlcuS7H50IyBd9Wc6Blvm1zZtywoHXTGlfru/o+WL734G/Of/2RYy0fvViJfs+SC1ZyTq4tjOxyNnPNY7K0+Qu9rK3b/BV6Bw/baTrXYvD2ivGoCw5fE9XXE4Sql2wsUW7qP4VBrVZaz63KhyogBsD853VtB5cWjA=="
-
-# --- the Grafana password for the Legion datasource (legion HLD-LEG-014) ------
-# Read by platform/observability-config (grafana-legion-postgres-sealed-secret
-# .yaml); the kube-prometheus-stack chart ignores this key. Written by
-# .scripts/seal-legion-report.sh together with legion-report-db in
-# .config/lab/legion.yaml (one password, sealed twice). Until then the
-# SealedSecret is not rendered, Grafana boots (envFromSecrets is optional) and
-# only the datasource "Legion" fails to connect.
-legionPostgres:
-  sealedSecret:
-    encryptedData: {}
