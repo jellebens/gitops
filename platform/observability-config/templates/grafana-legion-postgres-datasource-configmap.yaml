@@ -1,0 +1,36 @@
+# PostgreSQL datasource for Grafana on legion-pg, legate's database: the
+# views of the schema `report` (legion HLD-LEG-014 block 3, ADR-LEG-058) that
+# the dashboard "Legion: delivery and cost" (landingzones/legion) reads.
+# Through the cluster's read-only service, so the reader never loads the
+# primary. Same STATIC file mount as the other datasources (the sidecar path
+# loses the boot race and 403s on reload — see grafana-influxdb-datasource-
+# configmap.yaml). The password comes from env LEGION_PG_PASSWORD
+# (grafana.envFromSecrets -> secret grafana-legion-postgres, sealed per env by
+# .scripts/seal-legion-report.sh); the role `legion_report` is managed by
+# CloudNativePG (landingzones/legion postgres.reportRole) and legate grants it
+# SELECT on the schema `report` only.
+# NOTE: deliberately NO grafana_datasource label (the sidecar must not pick it up).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-legion-postgres-datasource
+  namespace: observability
+data:
+  legion-postgres.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Legion
+        uid: legion-pg
+        type: postgres
+        access: proxy
+        url: legion-pg-ro.legion.svc:5432
+        user: legion_report
+        isDefault: false
+        editable: false
+        jsonData:
+          database: legate
+          sslmode: require
+          postgresVersion: 1800
+          timescaledb: false
+        secureJsonData:
+          password: $LEGION_PG_PASSWORD

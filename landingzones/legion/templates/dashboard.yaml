@@ -1,0 +1,29 @@
+{{- if .Values.dashboard.enabled }}
+# The Grafana dashboard "Legion: delivery and cost" (legion HLD-LEG-014
+# block 3, ADR-LEG-058): the cumulative flow of stories, the cost per day by
+# model and by agent, and the burndown of open work, per product, over the
+# month the views of the schema `report` cover. Every panel reads the
+# datasource "Legion" (uid legion-pg, platform/observability-config).
+#
+# Provisioned as the ceres / jupiter dashboards are: a ConfigMap the
+# kube-prometheus-stack Grafana sidecar finds (NAMESPACE=ALL), filed in the
+# folder named by the sidecar's folder annotation.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: legion-dashboards
+  namespace: legion
+  labels:
+    app.kubernetes.io/name: legion-dashboards
+    app.kubernetes.io/part-of: legion
+    {{ .Values.dashboard.sidecarLabel }}: "1"
+  {{- if .Values.dashboard.folder }}
+  annotations:
+    {{ .Values.dashboard.folderAnnotation }}: {{ .Values.dashboard.folder | quote }}
+  {{- end }}
+data:
+{{- range $path, $_ := .Files.Glob "dashboards/*.json" }}
+  {{ base $path }}: |
+{{ $.Files.Get $path | indent 4 }}
+{{- end }}
+{{- end }}
