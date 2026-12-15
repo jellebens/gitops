@@ -37,7 +37,10 @@ seal() {  # seal <namespace> <secret name>, the value on stdin
 }
 
 # 32 characters of [A-Za-z0-9]: nothing a connection string must escape.
-password=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32)
+# A fixed read, then a cut: no reader in the pipe closes early, so pipefail
+# sees no SIGPIPE (tr | head on /dev/urandom ends the script with exit 141).
+password=$(head -c 1024 /dev/urandom | LC_ALL=C tr -dc 'A-Za-z0-9')
+password=${password:0:32}
 [ ${#password} -eq 32 ] || { echo "could not make a password" >&2; exit 1; }
 
 S_USER=$(printf '%s' legion_report | seal legion legion-report-db)
