@@ -239,6 +239,19 @@ legate:
 
 postgres:
   enabled: true
+  # The views of the schema `report` cut days at midnight here (legion
+  # HLD-LEG-014 block 1). Only how days are cut changes.
+  timezone: Europe/Brussels
+  # Grafana's reader of the schema `report` (legion HLD-LEG-014 block 3).
+  # BEGIN .scripts/seal-legion-report.sh
+  reportRole:
+    enabled: true
+    sealedSecret:
+      encryptedData: {}
+  # END .scripts/seal-legion-report.sh
+  # Grafana's namespace reads the database (the datasource "Legion").
+  readers:
+    - observability
   # Both volumes in the nightly Longhorn backup to the NAS, as ceres-pg's are.
   inheritedLabels:
     recurring-job.longhorn.io/source: enabled
@@ -250,6 +263,10 @@ postgres:
 # already, for the same reason. Take this out when the node can pull again.
 avoidNodes:
   - k3s-node03.local
+
+# The Grafana dashboard "Legion: delivery and cost", in the folder Legion.
+dashboard:
+  enabled: true
 
 # BEGIN .scripts/seal-legion-nats.sh
 # NATS on, with the public halves of the keys whose seeds are sealed above.
