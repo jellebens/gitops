@@ -11,10 +11,12 @@ githubConfigUrl: https://github.com/amarok-consulting/legion
 # Workflows use `runs-on: arc-legion`.
 runnerScaleSetName: arc-legion
 
-# A release builds two images, one after the other; one job at a time is
-# enough, and with arc-ceres (2) keeps CI at three jobs at most.
+# Two jobs at a time: the checks of a pull request run here too (Legion's
+# ADR-LEG-062), so one runner would make a check wait behind a release of
+# about 30 minutes. With arc-ceres (2) CI stays at four jobs at most, each
+# pod at most 2 CPU and 2Gi beside its runner's 1Gi.
 minRunners: 0
-maxRunners: 1
+maxRunners: 2
 
 # Lists replace: the whole `volumes` list of the runner pod again, with this
 # scale set's hook template (landingzones/arc-runners, second release).
