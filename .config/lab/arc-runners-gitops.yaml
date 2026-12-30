@@ -1,0 +1,32 @@
+# ARC runner scale set for this repository (jellebens/gitops): lab values, laid
+# OVER .config/lab/arc-runners.yaml (the ceres scale set): only what differs is
+# here. Only deployed when arc.gitopsRunners.enabled is true
+# (.config/lab/apps.yaml). Docs: landingzones/arc-runners/README.md
+# "A third scale set: gitops".
+
+# This repository is PUBLIC today. Its gate stays off until it is private, or
+# until approval is required for all outside contributors: a pull request from
+# a fork runs its own copy of the workflow, and could pick this runner.
+githubConfigUrl: https://github.com/jellebens/gitops
+
+# .github/workflows/ci.yml uses `runs-on: arc-gitops`.
+runnerScaleSetName: arc-gitops
+
+# One check at a time: the job is a lint of seconds.
+minRunners: 0
+maxRunners: 1
+
+# Lists replace: the whole `volumes` list of the runner pod again, with this
+# scale set's hook template (landingzones/arc-runners, third release).
+template:
+  metadata:
+    labels:
+      # What the policy that lets the runner reach the cluster API selects on
+      # (landingzones/arc-runners/templates/network-policy.yaml); job pods do
+      # not carry it.
+      arc.lab.local/role: runner
+  spec:
+    volumes:
+      - name: hook-template
+        configMap:
+          name: arc-gitops-hook-template
