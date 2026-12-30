@@ -149,7 +149,7 @@ bootstrap:
         cron: "0 0 23 * * *"
         rules:
           - template: latestPushedK
-            value: 10
+            value: 4  # 4 releases fit the 4Gi; 10 did not (2026-12-30)
   robots:
     - project: ci
       name: push
