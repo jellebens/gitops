@@ -16,7 +16,12 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # The lab's runner (scale set arc-gitops), in a job image with jq, python3,
+    # PyYAML and helm baked in: its egress reaches GitHub alone.
+    # landingzones/arc-runners/README.md "A third scale set: gitops".
+    runs-on: arc-gitops
+    container:
+      image: harbor.lab.local/actions/gitops-ci:0.1.0
     steps:
       - uses: actions/checkout@v4
 
@@ -60,9 +65,6 @@ jobs:
               except Exception as e:
                   print(f"::error file={f}::{e}"); bad = 1
           sys.exit(bad)
-
-      - name: Install Helm
-        uses: azure/setup-helm@v4
 
       - name: helm template (dependency-free app charts)
         run: |
