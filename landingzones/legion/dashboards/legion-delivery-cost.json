@@ -2,12 +2,17 @@
   "uid": "legion-delivery-cost",
   "title": "Legion: delivery and cost",
   "description": "The month of delivery and cost of one product, read from legate's schema report (legion HLD-LEG-014 block 3, ADR-LEG-058). Days end at midnight Europe/Brussels.",
-  "tags": ["legion"],
+  "tags": [
+    "legion"
+  ],
   "editable": false,
   "graphTooltip": 1,
   "schemaVersion": 39,
-  "version": 1,
-  "time": { "from": "now-31d", "to": "now" },
+  "version": 2,
+  "time": {
+    "from": "now-31d",
+    "to": "now"
+  },
   "timezone": "Europe/Brussels",
   "refresh": "5m",
   "templating": {
@@ -16,30 +21,49 @@
         "name": "product",
         "label": "Product",
         "type": "query",
-        "datasource": { "type": "grafana-postgresql-datasource", "uid": "legion-pg" },
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "legion-pg"
+        },
         "query": "SELECT DISTINCT product FROM report.story_day ORDER BY 1",
         "definition": "SELECT DISTINCT product FROM report.story_day ORDER BY 1",
         "refresh": 1,
         "sort": 1,
         "multi": false,
         "includeAll": false,
-        "current": { "text": "legion", "value": "legion" }
+        "current": {
+          "text": "legion",
+          "value": "legion"
+        }
       }
     ]
   },
-  "annotations": { "list": [] },
+  "annotations": {
+    "list": []
+  },
   "panels": [
     {
       "id": 1,
       "type": "timeseries",
       "title": "Cumulative flow of stories",
       "description": "The stories in each state at the end of each day, stacked with done at the bottom. Withdrawn stories are left out.",
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 0 },
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "legion-pg" },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "legion-pg"
+      },
       "targets": [
         {
           "refId": "A",
-          "datasource": { "type": "grafana-postgresql-datasource", "uid": "legion-pg" },
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "legion-pg"
+          },
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
@@ -51,7 +75,9 @@
           "unit": "short",
           "decimals": 0,
           "min": 0,
-          "color": { "mode": "palette-classic" },
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "stepAfter",
@@ -59,40 +85,184 @@
             "fillOpacity": 70,
             "showPoints": "never",
             "spanNulls": true,
-            "stacking": { "mode": "normal", "group": "A" }
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
           }
         },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "done" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
-          { "matcher": { "id": "byName", "options": "ready for release" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "dark-green" } }] },
-          { "matcher": { "id": "byName", "options": "doing" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }] },
-          { "matcher": { "id": "byName", "options": "committed" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "purple" } }] },
-          { "matcher": { "id": "byName", "options": "review" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "yellow" } }] },
-          { "matcher": { "id": "byName", "options": "ready" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] },
-          { "matcher": { "id": "byName", "options": "blocked" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] },
-          { "matcher": { "id": "byName", "options": "new" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "text" } }] }
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "done"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ready for release"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "doing"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "committed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "review"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ready"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "blocked"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "new"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
         ]
       },
       "options": {
-        "legend": { "showLegend": true, "displayMode": "list", "placement": "right" },
-        "tooltip": { "mode": "multi", "sort": "none" }
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     },
     {
       "id": 2,
       "type": "timeseries",
-      "title": "Cost per day by model",
-      "description": "What the agents' calls cost each day, by model. A call with no price counts 0; see Days with incomplete cost.",
-      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 10 },
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "legion-pg" },
+      "title": "Cost per day by model, and work open",
+      "description": "Bars, left axis: what the agents' calls cost each day, by model; a call with no price counts 0, see Days with incomplete cost. Line, right axis: the tasks and bugs ready or in progress at the end of each day (the burndown).",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "legion-pg"
+      },
       "targets": [
         {
           "refId": "A",
-          "datasource": { "type": "grafana-postgresql-datasource", "uid": "legion-pg" },
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "legion-pg"
+          },
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
           "rawSql": "SELECT day::timestamp AS time, model AS metric, sum(cost) AS value\nFROM report.cost_day\nWHERE product = '$product'\nGROUP BY 1, 2\nORDER BY 1"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "legion-pg"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT day::timestamp AS time, open AS \"open work\"\nFROM report.open_work_day\nWHERE product = '$product'\nORDER BY 1"
         }
       ],
       "fieldConfig": {
@@ -100,21 +270,105 @@
           "unit": "currencyUSD",
           "decimals": 2,
           "min": 0,
-          "color": { "mode": "palette-classic" },
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
             "drawStyle": "bars",
             "barAlignment": 0,
             "lineWidth": 1,
             "fillOpacity": 80,
             "showPoints": "never",
-            "stacking": { "mode": "normal", "group": "A" }
+            "stacking": {
+              "mode": "normal",
+              "group": "cost"
+            },
+            "axisPlacement": "left"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "open work"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1F60C4"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineInterpolation",
+                "value": "stepAfter"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 5
+              },
+              {
+                "id": "custom.spanNulls",
+                "value": true
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "open"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "tasks and bugs open"
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "legend": { "showLegend": true, "displayMode": "list", "placement": "bottom", "calcs": ["sum"] },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       }
     },
     {
@@ -122,12 +376,23 @@
       "type": "timeseries",
       "title": "Cost per day by agent",
       "description": "What the agents' calls cost each day, by agent: a faber by its component, the architectus, the mensor or the optio.",
-      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 10 },
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "legion-pg" },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 20
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "legion-pg"
+      },
       "targets": [
         {
           "refId": "A",
-          "datasource": { "type": "grafana-postgresql-datasource", "uid": "legion-pg" },
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "legion-pg"
+          },
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
@@ -139,61 +404,36 @@
           "unit": "currencyUSD",
           "decimals": 2,
           "min": 0,
-          "color": { "mode": "palette-classic" },
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
             "drawStyle": "bars",
             "barAlignment": 0,
             "lineWidth": 1,
             "fillOpacity": 80,
             "showPoints": "never",
-            "stacking": { "mode": "normal", "group": "A" }
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
           }
         },
         "overrides": []
       },
       "options": {
-        "legend": { "showLegend": true, "displayMode": "list", "placement": "bottom", "calcs": ["sum"] },
-        "tooltip": { "mode": "multi", "sort": "desc" }
-      }
-    },
-    {
-      "id": 4,
-      "type": "timeseries",
-      "title": "Burndown",
-      "description": "The tasks and bugs ready or in progress at the end of each day.",
-      "gridPos": { "h": 8, "w": 16, "x": 0, "y": 19 },
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "legion-pg" },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": { "type": "grafana-postgresql-datasource", "uid": "legion-pg" },
-          "format": "time_series",
-          "rawQuery": true,
-          "editorMode": "code",
-          "rawSql": "SELECT day::timestamp AS time, open AS value\nFROM report.open_work_day\nWHERE product = '$product'\nORDER BY 1"
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
         }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "min": 0,
-          "displayName": "open tasks and bugs",
-          "color": { "mode": "fixed", "fixedColor": "blue" },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "stepAfter",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": { "showLegend": false, "displayMode": "list", "placement": "bottom" },
-        "tooltip": { "mode": "single", "sort": "none" }
       }
     },
     {
@@ -201,12 +441,23 @@
       "type": "table",
       "title": "Days with incomplete cost",
       "description": "Days on which calls had no price (a model without a row in legate's table of prices); their cost counts 0 above.",
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 19 },
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "legion-pg" },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 20
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "legion-pg"
+      },
       "targets": [
         {
           "refId": "A",
-          "datasource": { "type": "grafana-postgresql-datasource", "uid": "legion-pg" },
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "legion-pg"
+          },
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
@@ -214,12 +465,18 @@
         }
       ],
       "fieldConfig": {
-        "defaults": { "custom": { "align": "auto" } },
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
         "overrides": []
       },
       "options": {
         "showHeader": true,
-        "footer": { "show": false }
+        "footer": {
+          "show": false
+        }
       }
     }
   ]
