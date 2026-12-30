@@ -95,7 +95,8 @@ bootstrap:
     - name: dockerhub
       public: true
       proxyCache: docker-hub
-      storageLimitGi: 14
+      # 0.13Gi used on 2026-12-30; 4Gi of this quota moved to legion.
+      storageLimitGi: 10
       retention:
         cron: "0 0 23 * * *"
         rules:
@@ -141,7 +142,9 @@ bootstrap:
     - name: legion
       public: true
       autoScan: true
-      storageLimitGi: 4
+      # Ten releases of five images, the Claude one ~375MiB, outgrew 4Gi: on
+      # 2026-12-30 a push of fabrica-claude was refused at 3.95Gi used.
+      storageLimitGi: 8
       retention:
         cron: "0 0 23 * * *"
         rules:
