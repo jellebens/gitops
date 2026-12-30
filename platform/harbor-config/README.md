@@ -138,11 +138,11 @@ ConfigMap) and the manifest is [`templates/bootstrap.yaml`](templates/bootstrap.
 
 | Project | Kind | Public | Quota | Retention (runs 23:00) | Purpose |
 |---|---|---|---|---|---|
-| `dockerhub` | proxy cache of registry `docker-hub` (`https://hub.docker.com`) | yes | 14Gi | keep what was pulled in the last 14 days | `harbor.lab.local/dockerhub/library/alpine:3.20` = `docker.io/library/alpine:3.20` |
+| `dockerhub` | proxy cache of registry `docker-hub` (`https://hub.docker.com`) | yes | 10Gi | keep what was pulled in the last 14 days | `harbor.lab.local/dockerhub/library/alpine:3.20` = `docker.io/library/alpine:3.20` |
 | `ghcr` | proxy cache of registry `ghcr` (`https://ghcr.io`) | yes | 10Gi | keep what was pulled in the last 14 days | `harbor.lab.local/ghcr/actions/actions-runner:<tag>` |
 | `actions` | normal | yes | 8Gi | keep the 5 most recently pushed per repository | ARC controller/runner images and the ARC Helm charts (OCI) |
 | `ci` | normal, **scan on push** | no | 12Gi | keep the 10 most recently pushed per repository | images built by the runners |
-| `legion` | normal, **scan on push** | yes | 4Gi | keep the 10 most recently pushed per repository | Legion's own images, e.g. `harbor.lab.local/legion/interface:<tag>`; base images of its builds come through `dockerhub` |
+| `legion` | normal, **scan on push** | yes | 8Gi | keep the 10 most recently pushed per repository | Legion's own images, e.g. `harbor.lab.local/legion/interface:<tag>`; base images of its builds come through `dockerhub` |
 
 **Vulnerability scanning (#340).** Harbor runs Trivy (`trivy-adapter`, enabled in
 `.config/lab/harbor.yaml`). The project `ci` has `autoScan: true`, which the
