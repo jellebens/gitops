@@ -149,7 +149,7 @@ bootstrap:
         cron: "0 0 23 * * *"
         rules:
           - template: latestPushedK
-            value: 10
+            value: 4
   robots:
     - project: ci
       name: push
