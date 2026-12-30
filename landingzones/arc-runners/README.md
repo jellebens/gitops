@@ -427,56 +427,6 @@ changes in `.config/lab/arc-runners.yaml` reaches both scale sets.
    `kubectl -n arc-runners-legion get autoscalingrunnerset`, and the runner set
    `arc-legion` under amarok-consulting/legion → Settings → Actions → Runners.
 
-## A third scale set: gitops
-
-`arc-gitops`, for this repository, `jellebens/gitops`: its pull-request checks
-(`.github/workflows/ci.yml`) on a runner in the cluster instead of GitHub's.
-Asked by the owner on 2026-12-30.
-
-**Off, and why.** The repository is public. A pull request from a fork runs
-the workflow as the fork wrote it, so it can choose `runs-on: arc-gitops` and
-run anything there; an `if:` in our copy of the workflow does not stop it.
-Turn the gate on only when one of these holds:
-
-- the repository is private (then Argo CD needs a credential for it, and the
-  ruleset on `master` stops applying on the Free plan), or
-- Settings → Actions → General → "Approval for running fork pull request
-  workflows from contributors" is set to **Require approval for all external
-  contributors**, and every fork's run is read before it is approved.
-
-**What limits a job that runs anyway.** A namespace of its own
-(`arc-runners-gitops`), no Harbor push credential (the volume is an empty
-directory), and a `CiliumNetworkPolicy` (`networkPolicy` in
-`.config/lab/arc-runners-gitops-config.yaml`): every pod reaches DNS and
-GitHub on 443, nothing else; the runner pod alone also reaches the cluster
-API, to create the job pod. The job image (`.scripts/arc-images/gitops-ci`)
-has jq, Python with PyYAML and helm baked in, so the job needs no other
-download.
-
-| | gitops |
-|---|---|
-| Argo app, gate | `arc-runners-gitops`, `arc.gitopsRunners.enabled` (false) |
-| Namespace | `arc-runners-gitops` |
-| `runs-on` | `arc-gitops` |
-| Jobs at once | 1 |
-| Scale-set values | `.config/lab/arc-runners.yaml`, with `.config/lab/arc-runners-gitops.yaml` over it |
-| This chart's values | `.config/lab/arc-runners-gitops-config.yaml` alone |
-| Pushes with | nothing |
-
-**Enable it** (owner), after the condition above:
-
-1. Install the ceres GitHub App on `jellebens/gitops` too (it is "Only on this
-   account"), and seal its credential for `arc-runners-gitops` with
-   `.scripts/seal-arc-github-app.sh` (`ARC_NAMESPACE=arc-runners-gitops`,
-   `ARC_CONFIG_FILE=.config/lab/arc-runners-gitops-config.yaml`).
-2. Build and push the job image: `.scripts/arc-images/build.sh push gitops-ci`,
-   and pin the printed digest in `.github/workflows/ci.yml`.
-3. Flip `arc.gitopsRunners.enabled` to `true`.
-4. Check: a listener `arc-gitops-*-listener` in `arc-systems`, the runner set
-   under Settings → Actions → Runners, and that a check run passes, and that the
-   runner pod carries `arc.lab.local/role: runner` (the policy that lets it
-   reach the API selects on it).
-
 ## Argo CD notes / what to watch on the first sync
 
 - **`arc` is the first Argo CD chart pull from Harbor** (repo-creds
