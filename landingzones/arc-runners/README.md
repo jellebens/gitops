@@ -473,9 +473,9 @@ download.
    and pin the printed digest in `.github/workflows/ci.yml`.
 3. Flip `arc.gitopsRunners.enabled` to `true`.
 4. Check: a listener `arc-gitops-*-listener` in `arc-systems`, the runner set
-   under Settings → Actions → Runners, and that a check run passes; check the
-   runner pod's labels match `app.kubernetes.io/component: runner` (the policy
-   that lets it reach the API selects on it).
+   under Settings → Actions → Runners, and that a check run passes, and that the
+   runner pod carries `arc.lab.local/role: runner` (the policy that lets it
+   reach the API selects on it).
 
 ## Argo CD notes / what to watch on the first sync
 
