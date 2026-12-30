@@ -16,12 +16,6 @@ arc:
   # landingzones/arc-runners/README.md "A second scale set: Legion".
   legionRunners:
     enabled: true
-  # Third scale set, arc-gitops, for this repository's own checks. OFF until the
-  # repository is private, or approval is required for all outside contributors
-  # (a fork's pull request brings its own workflow). README "A third scale set:
-  # gitops".
-  gitopsRunners:
-    enabled: false
 
 # Legion (landingzones/legion): the praetor's view of amarok-consulting/legion.
 # ON since the `legion-https` listener (.config/lab/gateway.yaml) and the
